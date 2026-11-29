@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useMissionStore } from '@store/mission-store'
 import { useMissionProgressStore } from '@store/mission-progress-store'
 import { HowToPlayModal } from './HowToPlayModal'
+import { HomeProgressStrip } from './HomeProgressStrip'
 import type { PlanetId } from '@simulation/types'
 
 const PLANETS: readonly { id: PlanetId; label: string; code: string }[] = [
@@ -88,6 +89,7 @@ export function MainMenuScreen(): JSX.Element {
 
         <div className="sh-home-cta">
           <p>TOUCH DOWN ON {activePlanet === 'mars' ? 'MARS' : 'THE MOON'}:<br /><strong>YOUR HABITAT AWAITS YOUR COMMAND.</strong></p>
+          <HomeProgressStrip />
           <div className="sh-auth-form">
             <label htmlFor="explorer-name">NAME OF EXPLORER<input id="explorer-name" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void beginMission() }} placeholder="ENTER YOUR NAME" maxLength={24} autoComplete="name" /></label>
             <div className="sh-name-row">
