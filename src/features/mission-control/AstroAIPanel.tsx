@@ -6,7 +6,8 @@
 import { useState, useMemo } from 'react'
 import { runQuickAction, QUICK_ACTIONS } from '@/ai/assistant/quick-actions'
 import type { QuickActionId } from '@/ai/assistant/quick-actions'
-import { useAstroSession, appendSessionEntry } from './astro-session'
+import { useAstroSession, appendSessionEntry, dropStaleSession } from './astro-session'
+import { useEffect } from 'react'
 import { useMissionStore } from '@store/mission-store'
 import { useResourceHistory } from './resource-history'
 import { Link } from 'react-router-dom'
@@ -38,6 +39,11 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
   const history = useResourceHistory()
   const [isLoading, setIsLoading] = useState(false)
 
+  // A conversation from an earlier mission is dropped when a new mission starts.
+  useEffect(() => {
+    if (context !== null) dropStaleSession(context.missionDay)
+  }, [context])
+
   const isOffline = !assistant.isAvailable()
   const hasResponded = session.some((e) => e.kind === 'hint')
   const buttonLabel = hasResponded ? 'Ask another hint' : 'A little hint, Astro?'
@@ -47,7 +53,7 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
     setIsLoading(true)
     try {
       const response = await assistant.explainEvent(context)
-      appendSessionEntry({ kind: 'hint', response })
+      appendSessionEntry({ kind: 'hint', day: context.missionDay, response })
     } finally {
       setIsLoading(false)
     }
@@ -60,7 +66,7 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
   // Quick actions are deterministic: they read the simulation and never call the model.
   function onQuick(action: QuickActionId): void {
     if (context === null) return
-    appendSessionEntry({ kind: 'quick', response: runQuickAction(action, context, decisionLog, history) })
+    appendSessionEntry({ kind: 'quick', day: context.missionDay, response: runQuickAction(action, context, decisionLog, history) })
   }
 
   return (
