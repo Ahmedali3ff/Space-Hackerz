@@ -7,6 +7,11 @@ import { buildErrorItems, summarizeErrors } from '../errors/error-center'
 import { GAME_SYSTEMS } from '../systems/game-systems'
 import type { SimulationContext } from '../simulation-context'
 import type { DecisionLogEntry } from '@simulation/types'
+import { forecastEmpty } from '../forecast/resource-forecast'
+import type { HistoryPoint } from '../forecast/resource-forecast'
+
+/** Recorded daily levels per resource, as the forecast reads them. */
+export type HistoryByResource = Readonly<Partial<Record<'oxygen' | 'water' | 'food' | 'energy', readonly HistoryPoint[]>>>
 
 export type QuickActionId = 'analyze' | 'resources' | 'errors' | 'predict' | 'explain'
 
@@ -40,6 +45,7 @@ export function runQuickAction(
   action: QuickActionId,
   ctx: SimulationContext,
   decisionLog: readonly DecisionLogEntry[],
+  history: HistoryByResource = {},
 ): QuickResponse {
   const analysis = analyzeMission(ctx)
 
@@ -72,7 +78,16 @@ export function runQuickAction(
     }
 
     case 'predict': {
-      const lines = [analysis.forecast.reason]
+      const lines: string[] = []
+      let anyForecast = false
+      for (const key of ['oxygen', 'water', 'food', 'energy'] as const) {
+        const f = forecastEmpty(history[key] ?? [])
+        if (f.available) {
+          anyForecast = true
+          lines.push(`${key[0]!.toUpperCase()}${key.slice(1)}: about ${f.daysLeft.toFixed(1)} days left at the current pace.`)
+        }
+      }
+      if (!anyForecast) lines.push(analysis.forecast.reason)
       const risky = analysis.problems.filter((p) => p.severity !== 'stable').slice(0, 3)
       if (risky.length === 0) lines.push('No current risk points to watch.')
       else lines.push(...risky.map((p) => `Watch: ${p.title}. ${p.detail}`))

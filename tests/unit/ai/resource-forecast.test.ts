@@ -59,3 +59,38 @@ describe('what-if', () => {
     expect(whatIfEmpty(falling, -1).available).toBe(false)
   })
 })
+
+import { parseHistory } from '@/ai/forecast/resource-forecast'
+import { runQuickAction } from '@/ai/assistant/quick-actions'
+import type { SimulationContext } from '@/ai/simulation-context'
+
+describe('stored history', () => {
+  it('keeps valid points and drops malformed ones', () => {
+    const parsed = parseHistory({ oxygen: [{ day: 1, percent: 90 }, { day: 'x', percent: 2 }, null], water: 'oops' })
+    expect(parsed.oxygen).toEqual([{ day: 1, percent: 90 }])
+    expect(parsed.water).toBeUndefined()
+  })
+
+  it('returns an empty result for non-object input', () => {
+    expect(parseHistory(null)).toEqual({})
+    expect(parseHistory('x')).toEqual({})
+  })
+})
+
+describe('predict quick action uses the real forecast', () => {
+  const ctx = {
+    planetId: 'mars', planetDisplayName: 'Mars', missionDay: 4, timeUnitLabel: 'Sol', crewSize: 4,
+    resourceLevels: { oxygenPercent: 70, waterPercent: 90, foodPercent: 90, energyPercent: 90, radiationDose_mSv: 2 },
+    activeEventIds: [], faultStates: [], lastStepExplanations: [], outcome: 'ongoing',
+  } as SimulationContext
+
+  it('states days left when the oxygen trend is falling', () => {
+    const history = { oxygen: [{ day: 1, percent: 100 }, { day: 2, percent: 90 }, { day: 3, percent: 80 }, { day: 4, percent: 70 }] }
+    const r = runQuickAction('predict', ctx, [], history)
+    expect(r.lines[0]).toMatch(/Oxygen: about 7\.0 days left/)
+  })
+
+  it('falls back to the honest reason when there is no history', () => {
+    expect(runQuickAction('predict', ctx, [], {}).lines[0]).toMatch(/Not enough simulation history/)
+  })
+})
