@@ -11,13 +11,14 @@ import { buildErrorItems, summarizeErrors, filterErrors } from '@/ai/errors/erro
 import type { ErrorItem, ErrorResource, ErrorSeverity } from '@/ai/errors/error-center'
 import { AstroToolsSection } from '@/features/mission-control/AstroToolsSection'
 import { LearningSection } from './LearningSection'
+import { ForecastSection } from './ForecastSection'
 import { RISK_STYLE, StatCard, DetailRow } from './shared'
 
 const RISK = RISK_STYLE
 
 const STATUS_TEXT: Readonly<Record<RiskLevel, string>> = { stable: 'Stable', low: 'Low', critical: 'Critical' }
 
-type Tab = 'overview' | 'errors' | 'learning'
+type Tab = 'overview' | 'forecast' | 'errors' | 'learning'
 
 export function AstroDashboardScreen(): JSX.Element {
   const [tab, setTab] = useState<Tab>('overview')
@@ -62,7 +63,7 @@ export function AstroDashboardScreen(): JSX.Element {
           </section>
 
           <nav aria-label="Astro-AI sections" className="flex gap-2">
-            {(['overview', 'errors', 'learning'] as const).map((t) => (
+            {(['overview', 'forecast', 'errors', 'learning'] as const).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -70,7 +71,7 @@ export function AstroDashboardScreen(): JSX.Element {
                 onClick={() => setTab(t)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold astro-focus ${tab === t ? 'astro-accent-bg text-white' : 'astro-surface astro-text shadow-sm'}`}
               >
-                {t === 'overview' ? 'Overview' : t === 'errors' ? `Error center (${errors.length})` : 'Learning'}
+                {t === 'overview' ? 'Overview' : t === 'forecast' ? 'Forecast' : t === 'errors' ? `Error center (${errors.length})` : 'Learning'}
               </button>
             ))}
           </nav>
@@ -126,6 +127,8 @@ export function AstroDashboardScreen(): JSX.Element {
                 <AstroToolsSection />
               </section>
             </>
+          ) : tab === 'forecast' ? (
+            <ForecastSection />
           ) : tab === 'errors' ? (
             <ErrorCenter items={errors} />
           ) : (

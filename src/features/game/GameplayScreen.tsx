@@ -27,6 +27,7 @@ import { getDefaultBaseConfig } from '@/utils/default-config'
 import { usePreferencesStore } from '@store/preferences-store'
 import { AstroAIPanel } from '@/features/mission-control/AstroAIPanel'
 import { useAstroContext } from '@/hooks/useAstroContext'
+import { useRecordResourceHistory } from '@/features/mission-control/resource-history'
 import { analyzeMission } from '@/ai/analysis'
 
 // ── Building info ─────────────────────────────────────────────────────────────
@@ -423,6 +424,8 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
   const [showAstro, setShowAstro] = useState(false)
   // Number of critical findings, shown as a small badge on the Astro-AI button.
   const astroContext = useAstroContext()
+  // Records each mission day so the forecast uses real history.
+  useRecordResourceHistory(astroContext)
   const astroCriticalCount = astroContext ? analyzeMission(astroContext).criticalCount : 0
   const joystickActiveRef = useRef(false)
   const joystickStartRef = useRef<{ x: number; y: number } | null>(null)
