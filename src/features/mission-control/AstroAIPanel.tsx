@@ -4,9 +4,12 @@
 // Single "A little hint, Astro?" button — becomes "Ask another hint" after first response.
 
 import { useState, useMemo } from 'react'
+import { runQuickAction, QUICK_ACTIONS } from '@/ai/assistant/quick-actions'
+import type { QuickActionId } from '@/ai/assistant/quick-actions'
+import { useAstroSession, appendSessionEntry } from './astro-session'
+import { useMissionStore } from '@store/mission-store'
 import { Link } from 'react-router-dom'
 import { AstroAssistant } from '@ai/astro-assistant'
-import type { AstroResponse } from '@ai/schemas/astro-response.schema'
 import { useAstroContext } from '@/hooks/useAstroContext'
 import { Card } from '@/components/common/Card'
 import { AI_PROXY_URL } from '@/services/api-client'
@@ -28,11 +31,13 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
 
   const context = useAstroContext()
 
-  const [messages, setMessages] = useState<AstroResponse[]>([])
+  // The conversation lives in the session store, so closing and reopening the panel keeps it.
+  const session = useAstroSession()
+  const decisionLog = useMissionStore((s) => s.decisionLog)
   const [isLoading, setIsLoading] = useState(false)
 
   const isOffline = !assistant.isAvailable()
-  const hasResponded = messages.length > 0
+  const hasResponded = session.some((e) => e.kind === 'hint')
   const buttonLabel = hasResponded ? 'Ask another hint' : 'A little hint, Astro?'
 
   async function handleHint(): Promise<void> {
@@ -40,7 +45,7 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
     setIsLoading(true)
     try {
       const response = await assistant.explainEvent(context)
-      setMessages((prev) => [...prev, response])
+      appendSessionEntry({ kind: 'hint', response })
     } finally {
       setIsLoading(false)
     }
@@ -48,6 +53,12 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
 
   function onHint(): void {
     void handleHint()
+  }
+
+  // Quick actions are deterministic: they read the simulation and never call the model.
+  function onQuick(action: QuickActionId): void {
+    if (context === null) return
+    appendSessionEntry({ kind: 'quick', response: runQuickAction(action, context, decisionLog) })
   }
 
   return (
@@ -72,31 +83,33 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
         aria-label="Astro-AI messages"
         className="flex flex-col gap-3 max-h-64 overflow-y-auto"
       >
-        {messages.length === 0 && !isLoading ? (
+        {session.length === 0 && !isLoading ? (
           <p className="text-sm astro-muted">Ask me anything about your mission!</p>
         ) : null}
 
-        {messages.map((msg, i) => (
+        {session.map((entry, i) => (
           <div
             key={i}
             className="flex flex-col gap-2 rounded-xl astro-tint astro-border border p-3"
           >
-            {/* Explanation — dark body text */}
-            <p className="text-sm leading-relaxed astro-text">{msg.explanation}</p>
-
-            {/* Science fact — italic gray with prefix */}
-            {msg.scienceFact !== undefined ? (
-              <p className="text-xs italic astro-muted">
-                🔬 Science fact: {msg.scienceFact}
-              </p>
-            ) : null}
-
-            {/* Suggestion — teal text with arrow prefix */}
-            {msg.suggestion !== undefined ? (
-              <p className="text-xs font-semibold astro-accent-text">
-                → Try this: {msg.suggestion}
-              </p>
-            ) : null}
+            {entry.kind === 'hint' ? (
+              <>
+                <p className="text-sm leading-relaxed astro-text">{entry.response.explanation}</p>
+                {entry.response.scienceFact !== undefined ? (
+                  <p className="text-xs italic astro-muted">🔬 Science fact: {entry.response.scienceFact}</p>
+                ) : null}
+                {entry.response.suggestion !== undefined ? (
+                  <p className="text-xs font-semibold astro-accent-text">→ Try this: {entry.response.suggestion}</p>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-semibold uppercase astro-muted">{entry.response.title}</p>
+                <ul className="flex flex-col gap-1 text-sm astro-text">
+                  {entry.response.lines.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </>
+            )}
           </div>
         ))}
 
@@ -113,6 +126,21 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
             <span>Astro is thinking...</span>
           </div>
         ) : null}
+      </div>
+
+      {/* Quick actions: deterministic, no model call */}
+      <div className="flex flex-wrap gap-2" aria-label="Quick actions">
+        {QUICK_ACTIONS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            disabled={context === null}
+            onClick={() => onQuick(a.id)}
+            className="rounded-full border astro-border px-3 py-1.5 text-xs font-semibold astro-text astro-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+          >
+            {a.label}
+          </button>
+        ))}
       </div>
 
       {/* Hint button */}

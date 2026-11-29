@@ -26,6 +26,8 @@ import { getMissionOperation } from '@data/missions/mission-operations'
 import { getDefaultBaseConfig } from '@/utils/default-config'
 import { usePreferencesStore } from '@store/preferences-store'
 import { AstroAIPanel } from '@/features/mission-control/AstroAIPanel'
+import { useAstroContext } from '@/hooks/useAstroContext'
+import { analyzeMission } from '@/ai/analysis'
 
 // ── Building info ─────────────────────────────────────────────────────────────
 
@@ -419,6 +421,9 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
   // Keep the world interactive on entry; open the operations console only from an action.
   const [showOperations, setShowOperations] = useState(false)
   const [showAstro, setShowAstro] = useState(false)
+  // Number of critical findings, shown as a small badge on the Astro-AI button.
+  const astroContext = useAstroContext()
+  const astroCriticalCount = astroContext ? analyzeMission(astroContext).criticalCount : 0
   const joystickActiveRef = useRef(false)
   const joystickStartRef = useRef<{ x: number; y: number } | null>(null)
 
@@ -789,7 +794,12 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         <button type="button" onClick={() => { if (nearBuilding) handleBuildingClick(nearBuilding); else setShowOperations(true) }}><span>⬆</span><b>Upgrade</b></button>
         <button type="button" onClick={() => setShowOperations(false)}><span>⌁</span><b>Explore</b></button>
         <button type="button" onClick={() => setOpenBuildingId(nearBuilding ?? 'command-center')}><span>♟</span><b>Manage</b></button>
-        <button type="button" onClick={() => setShowAstro(true)}><span>✦</span><b>Astro-AI</b></button>
+        <button type="button" onClick={() => setShowAstro(true)}>
+          <span>✦</span><b>Astro-AI</b>
+          {astroCriticalCount > 0 ? (
+            <span className="astro-alert-badge" aria-label={`${astroCriticalCount} critical alerts`}>{astroCriticalCount}</span>
+          ) : null}
+        </button>
         <button className="end-turn" type="button" onClick={handleAdvanceDay}><span>»</span><b>End Turn</b></button>
       </div>
 
