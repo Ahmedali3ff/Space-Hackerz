@@ -5,8 +5,9 @@
 import type { SimulationState, EventDefinition } from '@simulation/types'
 import { LUNAR_EVENTS } from './lunar-events'
 import { MARTIAN_EVENTS } from './martian-events'
+import { CRISIS_EVENTS } from './crisis-events'
 
-const ALL_EVENTS: readonly EventDefinition[] = [...LUNAR_EVENTS, ...MARTIAN_EVENTS]
+const ALL_EVENTS: readonly EventDefinition[] = [...LUNAR_EVENTS, ...MARTIAN_EVENTS, ...CRISIS_EVENTS]
 
 export interface EventEngineResult {
   readonly newActiveEventIds: readonly string[]
