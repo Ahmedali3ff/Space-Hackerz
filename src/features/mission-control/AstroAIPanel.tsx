@@ -8,6 +8,7 @@ import { runQuickAction, QUICK_ACTIONS } from '@/ai/assistant/quick-actions'
 import type { QuickActionId } from '@/ai/assistant/quick-actions'
 import { useAstroSession, appendSessionEntry } from './astro-session'
 import { useMissionStore } from '@store/mission-store'
+import { useResourceHistory } from './resource-history'
 import { Link } from 'react-router-dom'
 import { AstroAssistant } from '@ai/astro-assistant'
 import { useAstroContext } from '@/hooks/useAstroContext'
@@ -34,6 +35,7 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
   // The conversation lives in the session store, so closing and reopening the panel keeps it.
   const session = useAstroSession()
   const decisionLog = useMissionStore((s) => s.decisionLog)
+  const history = useResourceHistory()
   const [isLoading, setIsLoading] = useState(false)
 
   const isOffline = !assistant.isAvailable()
@@ -58,7 +60,7 @@ export function AstroAIPanel(_props: AstroAIPanelProps): JSX.Element {
   // Quick actions are deterministic: they read the simulation and never call the model.
   function onQuick(action: QuickActionId): void {
     if (context === null) return
-    appendSessionEntry({ kind: 'quick', response: runQuickAction(action, context, decisionLog) })
+    appendSessionEntry({ kind: 'quick', response: runQuickAction(action, context, decisionLog, history) })
   }
 
   return (

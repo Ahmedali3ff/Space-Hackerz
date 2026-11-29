@@ -3,6 +3,7 @@
 // In memory only; it resets when a new mission starts (the day counter goes back).
 import { useEffect, useSyncExternalStore } from 'react'
 import type { SimulationContext } from '@/ai/simulation-context'
+import { parseHistory } from '@/ai/forecast/resource-forecast'
 import type { HistoryPoint } from '@/ai/forecast/resource-forecast'
 
 export type ResourceKey = 'oxygen' | 'water' | 'food' | 'energy'
@@ -11,11 +12,31 @@ export type ResourceHistory = Readonly<Record<ResourceKey, readonly HistoryPoint
 
 const EMPTY: ResourceHistory = { oxygen: [], water: [], food: [], energy: [] }
 
-let history: ResourceHistory = EMPTY
+export const HISTORY_STORAGE_KEY = 'astra.history.v1'
+
+function load(): ResourceHistory {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY)
+    if (raw === null) return EMPTY
+    const data = JSON.parse(raw) as { version?: unknown; history?: unknown }
+    if (data.version !== 1) return EMPTY
+    const parsed = parseHistory(data.history)
+    return { oxygen: parsed.oxygen ?? [], water: parsed.water ?? [], food: parsed.food ?? [], energy: parsed.energy ?? [] }
+  } catch {
+    return EMPTY
+  }
+}
+
+let history: ResourceHistory = load()
 const listeners = new Set<() => void>()
 
 function emit(next: ResourceHistory): void {
   history = next
+  try {
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ version: 1, history: next }))
+  } catch {
+    // Storage blocked or full: the history still works for this visit.
+  }
   listeners.forEach((l) => l())
 }
 

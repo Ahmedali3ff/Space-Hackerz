@@ -60,3 +60,21 @@ export function whatIfEmpty(points: readonly HistoryPoint[], useFactor: number):
   const perDay = base.perDay * useFactor
   return { available: true, perDay, daysLeft: base.daysLeft / useFactor }
 }
+
+/**
+ * Validates stored history. Anything malformed is dropped, so a corrupted save can never crash the screen.
+ */
+export function parseHistory(raw: unknown): Readonly<Record<string, HistoryPoint[]>> {
+  const out: Record<string, HistoryPoint[]> = {}
+  if (typeof raw !== 'object' || raw === null) return out
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Array.isArray(value)) continue
+    out[key] = value.filter(
+      (p): p is HistoryPoint =>
+        typeof p === 'object' && p !== null &&
+        Number.isFinite((p as HistoryPoint).day) &&
+        Number.isFinite((p as HistoryPoint).percent),
+    )
+  }
+  return out
+}
