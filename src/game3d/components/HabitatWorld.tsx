@@ -5,7 +5,7 @@
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars, Sparkles, Environment, Lightformer } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
+import { EffectComposer, Bloom, Vignette, ToneMapping, HueSaturation, BrightnessContrast } from '@react-three/postprocessing'
 import { useGraphicsStore } from '@store/graphics-store'
 import { QUALITY_PRESETS } from '../quality'
 import { Suspense, useRef, useState, useEffect } from 'react'
@@ -20,6 +20,7 @@ import { PowerGenerator } from './PowerGenerator'
 import { KidAstronaut } from './KidAstronaut'
 import { EarthInSky } from './EarthInSky'
 import { FacilityUnit } from './FacilityUnit'
+import { Airlock } from './Airlock'
 import type { ResourceSnapshot } from '@simulation/types'
 import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
 import { normalizeKey } from '@/player-control/keybindings'
@@ -67,10 +68,9 @@ interface PlayerControllerProps {
   readonly name: string
 }
 
-function PlayerController({ joystickDir, onPositionChange, onNearBuilding, status }: PlayerControllerProps) {
+function PlayerController({ joystickDir, onPositionChange, onNearBuilding, status, name }: PlayerControllerProps) {
   const groupRef = useRef<THREE.Group>(null)
-  const leftArmRef = useRef<THREE.Mesh>(null)
-  const rightArmRef = useRef<THREE.Mesh>(null)
+  const motionRef = useRef(0)
   const pos = useRef(new THREE.Vector3(1, 0, 3))
   const vel = useRef(new THREE.Vector3())
   const facing = useRef(0) // Y rotation
@@ -148,24 +148,14 @@ function PlayerController({ joystickDir, onPositionChange, onNearBuilding, statu
       pos.current.x = Math.max(-18, Math.min(18, pos.current.x))
       pos.current.z = Math.max(-14, Math.min(14, pos.current.z))
 
-      // Walking arm swing
-      const t = Date.now() / 200
-      if (leftArmRef.current)  leftArmRef.current.rotation.x  = Math.sin(t) * 0.6
-      if (rightArmRef.current) rightArmRef.current.rotation.x = -Math.sin(t) * 0.6
-    } else {
-      // Idle bob
-      const t = Date.now() / 600
-      if (leftArmRef.current)  leftArmRef.current.rotation.x  = Math.sin(t) * 0.15
-      if (rightArmRef.current) rightArmRef.current.rotation.x = -Math.sin(t) * 0.15
     }
+    motionRef.current += ((isMoving ? 1 : 0) - motionRef.current) * Math.min(1, delta * 10)
 
     // Apply position to group
     groupRef.current.position.set(pos.current.x, 0, pos.current.z)
 
     // Bob y slightly
-    groupRef.current.position.y = isMoving
-      ? Math.abs(Math.sin(Date.now() / 150)) * 0.06
-      : Math.sin(Date.now() / 800) * 0.04
+    groupRef.current.position.y = 0
 
     // Third-person camera follow
     const behind = new THREE.Vector3(
@@ -196,76 +186,9 @@ function PlayerController({ joystickDir, onPositionChange, onNearBuilding, statu
     }
   })
 
-  const faceEmoji = status === 'happy' ? '😊' : status === 'worried' ? '😟' : '😱'
-  void faceEmoji
-
   return (
     <group ref={groupRef} position={[1, 0, 3]}>
-      {/* Helmet */}
-      <mesh position={[0, 1.65, 0]} castShadow>
-        <sphereGeometry args={[0.52, 20, 20]} />
-        <meshStandardMaterial color="white" metalness={0.1} roughness={0.4} />
-      </mesh>
-      {/* Visor */}
-      <mesh position={[0, 1.68, 0.38]}>
-        <sphereGeometry args={[0.33, 16, 10, 0, Math.PI * 2, 0.3, Math.PI * 0.55]} />
-        <meshStandardMaterial color="#1E3A5F" metalness={0.9} roughness={0.05} transparent opacity={0.88} />
-      </mesh>
-      {/* NASA patch */}
-      <mesh position={[0.28, 1.78, 0.38]} rotation={[0, -0.6, 0]}>
-        <circleGeometry args={[0.1, 8]} />
-        <meshStandardMaterial color="#DC2626" emissive="#DC2626" emissiveIntensity={0.4} />
-      </mesh>
-      {/* Body */}
-      <mesh position={[0, 0.85, 0]} castShadow>
-        <boxGeometry args={[0.72, 0.82, 0.52]} />
-        <meshStandardMaterial color="#1E40AF" metalness={0.1} roughness={0.6} />
-      </mesh>
-      {/* NASA text on suit */}
-      <mesh position={[0, 0.88, 0.27]}>
-        <boxGeometry args={[0.4, 0.12, 0.02]} />
-        <meshStandardMaterial color="white" emissive="white" emissiveIntensity={0.2} />
-      </mesh>
-      {/* Backpack */}
-      <mesh position={[0, 0.88, -0.32]}>
-        <boxGeometry args={[0.48, 0.58, 0.2]} />
-        <meshStandardMaterial color="#9CA3AF" metalness={0.4} roughness={0.5} />
-      </mesh>
-      {/* Left arm */}
-      <mesh ref={leftArmRef} position={[-0.5, 0.88, 0]}>
-        <capsuleGeometry args={[0.12, 0.52, 4, 8]} />
-        <meshStandardMaterial color="#1E40AF" />
-      </mesh>
-      {/* Right arm */}
-      <mesh ref={rightArmRef} position={[0.5, 0.88, 0]}>
-        <capsuleGeometry args={[0.12, 0.52, 4, 8]} />
-        <meshStandardMaterial color="#1E40AF" />
-      </mesh>
-      {/* Left leg */}
-      <mesh position={[-0.2, 0.26, 0]} castShadow>
-        <capsuleGeometry args={[0.13, 0.5, 4, 8]} />
-        <meshStandardMaterial color="#1E40AF" />
-      </mesh>
-      {/* Right leg */}
-      <mesh position={[0.2, 0.26, 0]} castShadow>
-        <capsuleGeometry args={[0.13, 0.5, 4, 8]} />
-        <meshStandardMaterial color="#1E40AF" />
-      </mesh>
-      {/* Face emoji */}
-      {/* Using a simple colored sphere as face indicator instead of Html to avoid depth issues */}
-      <mesh position={[0, 1.68, 0.42]}>
-        <sphereGeometry args={[0.08, 8, 8]} />
-        <meshStandardMaterial
-          color={status === 'happy' ? '#10B981' : status === 'worried' ? '#F59E0B' : '#EF4444'}
-          emissive={status === 'happy' ? '#10B981' : status === 'worried' ? '#F59E0B' : '#EF4444'}
-          emissiveIntensity={1.0}
-        />
-      </mesh>
-      {/* Player indicator ring on ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.45, 0]}>
-        <ringGeometry args={[0.5, 0.65, 24]} />
-        <meshBasicMaterial color="#1FC8C0" transparent opacity={0.6} />
-      </mesh>
+      <KidAstronaut suitColor="#2563EB" name={name} status={status} isPlayer motionRef={motionRef} externalPosition />
     </group>
   )
 }
@@ -318,6 +241,8 @@ function SceneContent({
       {quality.postProcessing && (
         <EffectComposer multisampling={quality === QUALITY_PRESETS.low ? 0 : 4}>
           {quality.bloom ? <Bloom intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur /> : <></>}
+          <HueSaturation hue={0} saturation={planetId === 'mars' ? 0.12 : 0.06} />
+          <BrightnessContrast brightness={0.02} contrast={0.12} />
           <Vignette eskil={false} offset={0.25} darkness={0.55} />
           <ToneMapping />
         </EffectComposer>
@@ -356,24 +281,7 @@ function SceneContent({
         highlighted={highlightedId === 'communications'} onClick={() => onBuildingClick('communications')} />
 
       {/* Airlock */}
-      <group position={[0, 0, 6]} onClick={() => onBuildingClick('airlock')}
-        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
-        onPointerOut={() => { document.body.style.cursor = 'auto' }}>
-        <mesh castShadow>
-          <boxGeometry args={[2.5, 2, 1.5]} />
-          <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0, 0.76]}>
-          <boxGeometry args={[1.0, 1.6, 0.05]} />
-          <meshStandardMaterial color="#1FC8C0" emissive="#1FC8C0" emissiveIntensity={0.4} />
-        </mesh>
-        {highlightedId === 'airlock' && (
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.95, 0]}>
-            <torusGeometry args={[2.2, 0.14, 8, 40]} />
-            <meshStandardMaterial color="#FFB800" emissive="#FFB800" emissiveIntensity={2.0} />
-          </mesh>
-        )}
-      </group>
+      <Airlock position={[0, 0, 6]} highlighted={highlightedId === 'airlock'} onClick={() => onBuildingClick('airlock')} />
 
       {/* Connecting tunnels */}
       <mesh position={[-3, 0.2, -4.5]} rotation={[0, 0.3, 0]}>

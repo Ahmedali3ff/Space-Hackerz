@@ -58,7 +58,7 @@ export function PowerGenerator({
         }}
       >
         <boxGeometry args={[2, 2, 1.5]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial color="#8b95a1" metalness={0.55} roughness={0.45} />
       </mesh>
 
       {/* Top warning panel */}
