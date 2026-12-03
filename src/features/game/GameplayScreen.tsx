@@ -16,6 +16,7 @@ import { CHALLENGES } from '@/game3d/challenges/challenge-definitions'
 import { HabitatWorld } from '@/game3d/components/HabitatWorld'
 import { CinematicIntro } from '@/game3d/components/CinematicIntro'
 import { ResourceHUD } from './ResourceHUD'
+import { ScienceCardPopup } from './ScienceCardPopup'
 import { CrewStatusPanel } from './CrewStatusPanel'
 import { EventBus } from '@/game/EventBus'
 import { CriticalFailureScreen } from './CriticalFailureScreen'
@@ -874,6 +875,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         energy={operationLevelId !== null ? operationResources.energy : energyPct}
       />
 
+      <ScienceCardPopup decisionLog={decisionLog} />
       <CrewStatusPanel decisionLog={decisionLog} crewSize={crewSize} />
 
       {operationStatus === 'active' && (

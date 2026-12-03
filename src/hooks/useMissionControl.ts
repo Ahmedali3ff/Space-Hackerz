@@ -7,6 +7,9 @@ import { SimulationEngine } from '@simulation/core/simulation-engine'
 import { missionStore, useMissionStore } from '@store/mission-store'
 import { useAppStore } from '@store/app-store'
 import { useMissionProgressStore } from '@store/mission-progress-store'
+import { useLearningStore } from '@store/learning-store'
+import { applyLoadout } from '@/education/loadout'
+import { countMistakes } from '@/education/training'
 import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
 import { scaleResourcesForDifficulty } from '@/player-control/difficulty'
 import { evaluateMissionTasks } from '@/services/mission-task-evaluator'
@@ -178,9 +181,10 @@ export function useMissionControl(): UseMissionControlReturn {
       energy_kWh: config.batteryCapacity_kWh * 0.8,
       cumulativeRadiation_mSv: 0,
     }
-    const initialResources = scaleResourcesForDifficulty(
-      baseResources,
-      useGameplaySettingsStore.getState().difficulty,
+    // Difficulty first, then the pre-launch loadout bonus on top.
+    const initialResources = applyLoadout(
+      scaleResourcesForDifficulty(baseResources, useGameplaySettingsStore.getState().difficulty),
+      useLearningStore.getState().loadout,
     )
 
     engineRef.current = new SimulationEngine({
@@ -282,6 +286,7 @@ export function useMissionControl(): UseMissionControlReturn {
     const score = engineRef.current.getMissionScore()
     const log = engineRef.current.getDecisionLog()
     missionStore.getState().endMission(score, log)
+    useLearningStore.getState().addMistakes(countMistakes(log))
 
     // Daily challenge: post the score (plus combo bonus) to the local leaderboard.
     const daily = useDailyChallengeStore.getState()

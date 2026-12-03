@@ -12,6 +12,7 @@ import { ScreenTransition } from '@/components/layout/ScreenTransition'
 // ── Lazy-loaded screens ───────────────────────────────────────────────────────
 // LoadingScreen itself is NOT lazy — it must be available immediately as a fallback.
 
+const LearnScreen = React.lazy(() => import('../features/learn/LearnScreen').then((m) => ({ default: m.LearnScreen })))
 const ChallengesScreen = React.lazy(() => import('../features/challenges/ChallengesScreen').then((m) => ({ default: m.ChallengesScreen })))
 const MainMenuScreen = React.lazy(
   () => import('../features/main-menu/MainMenuScreen').then((m) => ({ default: m.MainMenuScreen })),
@@ -118,6 +119,7 @@ export function AppRouter(): JSX.Element {
           </Suspense>
         }
       />
+      <Route path="/learn" element={<Suspense fallback={<LoadingScreen />}><LearnScreen /></Suspense>} />
       <Route path="/challenges" element={<Suspense fallback={<LoadingScreen />}><ChallengesScreen /></Suspense>} />
       <Route
         path="/onboarding"
