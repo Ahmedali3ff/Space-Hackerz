@@ -19,7 +19,7 @@ export function SolarArray({
   highlighted = false,
   onClick,
 }: SolarArrayProps): JSX.Element {
-  const panel1Ref = useRef<THREE.Mesh>(null)
+  const panel1Ref = useRef<THREE.Group>(null)
   const highlightRef = useRef<THREE.Mesh>(null)
   const statusColor =
     status === 'nominal' ? '#1FC8C0' : status === 'warning' ? '#F5A623' : '#EF4444'
@@ -44,38 +44,50 @@ export function SolarArray({
   })
 
   return (
-    <group position={[position[0], position[1], position[2]]}>
-      {/* Support poles */}
-      <mesh castShadow>
-        <cylinderGeometry args={[0.1, 0.1, 3, 8]} />
-        <meshStandardMaterial color="#6B7280" metalness={0.8} roughness={0.2} />
+    <group position={[position[0], position[1] + 1.5, position[2]]}>
+      {/* Foundation, mast and tilt frame */}
+      <mesh position={[1, -1.4, 0]} receiveShadow castShadow>
+        <boxGeometry args={[1.2, 0.2, 0.9]} />
+        <meshStandardMaterial color="#6b7280" metalness={0.6} roughness={0.55} />
       </mesh>
-      <mesh position={[2, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.1, 0.1, 3, 8]} />
-        <meshStandardMaterial color="#6B7280" metalness={0.8} roughness={0.2} />
+      <mesh position={[1, 0.2, -0.05]} castShadow>
+        <cylinderGeometry args={[0.09, 0.12, 3.2, 12]} />
+        <meshStandardMaterial color="#aab2bd" metalness={0.75} roughness={0.3} />
       </mesh>
-
-      {/* Solar panel */}
-      <mesh ref={panel1Ref} position={[1, 2.2, 0]} castShadow>
-        <boxGeometry args={[3.5, 0.06, 2]} />
-        <meshStandardMaterial
-          color="#1D4ED8"
-          emissive="#1D4ED8"
-          emissiveIntensity={glowIntensity}
-          metalness={0.9}
-          roughness={0.1}
-        />
+      {/* Panel assembly: frame + 6x4 cells with bus lines */}
+      <group ref={panel1Ref} position={[1, 1.9, 0]} rotation={[Math.PI / 6, 0, 0]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[3.7, 0.08, 2.2]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.35} />
+        </mesh>
+        {Array.from({ length: 6 }).flatMap((_, ix) =>
+          Array.from({ length: 4 }).map((__, iz) => (
+            <mesh key={`${ix}-${iz}`} position={[-1.5 + ix * 0.6, 0.045, -0.82 + iz * 0.55]}>
+              <boxGeometry args={[0.54, 0.012, 0.5]} />
+              <meshStandardMaterial color="#0f2a63" emissive="#1D4ED8" emissiveIntensity={glowIntensity * 0.35} metalness={0.85} roughness={0.18} />
+            </mesh>
+          )),
+        )}
+        {[-1.5, -0.9, -0.3, 0.3, 0.9, 1.5].map((x) => (
+          <mesh key={x} position={[x, 0.052, 0]}>
+            <boxGeometry args={[0.012, 0.004, 2.1]} />
+            <meshStandardMaterial color="#93C5FD" emissive="#93C5FD" emissiveIntensity={0.25} />
+          </mesh>
+        ))}
+      </group>
+      {/* Junction box and cable */}
+      <mesh position={[1.5, -1.1, 0.3]} castShadow>
+        <boxGeometry args={[0.45, 0.4, 0.3]} />
+        <meshStandardMaterial color="#4b5563" metalness={0.5} roughness={0.5} />
       </mesh>
-
-      {/* Grid lines on panel */}
-      <mesh position={[1, 2.24, 0]}>
-        <boxGeometry args={[3.5, 0.01, 0.04]} />
-        <meshStandardMaterial color="#93C5FD" emissive="#93C5FD" emissiveIntensity={0.5} />
+      <mesh position={[2.1, -1.28, 0.3]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.025, 0.025, 1.0, 8]} />
+        <meshStandardMaterial color="#111827" roughness={0.8} />
       </mesh>
 
       {/* Status ring base */}
-      <mesh position={[1, 0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.5, 0.06, 6, 24]} />
+      <mesh position={[1, -1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, 0.06, 6, 40]} />
         <meshStandardMaterial
           color={statusColor}
           emissive={statusColor}
@@ -86,11 +98,11 @@ export function SolarArray({
       {/* Gold highlight ring */}
       <mesh
         ref={highlightRef}
-        position={[1, 1.5, 0]}
+        position={[1, -1.4, 0]}
         rotation={[Math.PI / 2, 0, 0]}
         visible={highlighted}
       >
-        <torusGeometry args={[1.2, 0.1, 8, 32]} />
+        <torusGeometry args={[1.5, 0.1, 8, 32]} />
         <meshStandardMaterial
           color="#FFD700"
           emissive="#FFD700"
@@ -102,7 +114,7 @@ export function SolarArray({
 
       {/* Invisible click target */}
       <mesh
-        position={[1, 1.5, 0]}
+        position={[1, 0.3, 0]}
         onClick={onClick}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer'
@@ -115,7 +127,7 @@ export function SolarArray({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      <Html position={[1, 3.5, 0]} center distanceFactor={16} zIndexRange={[10, 0]}>
+      <Html position={[1, 2.6, 0]} center distanceFactor={16} zIndexRange={[10, 0]}>
         <div className="sh-world-label"
           style={{
             background: 'rgba(10,14,26,0.88)',

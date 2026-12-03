@@ -190,7 +190,7 @@ export function KidAstronaut({
       )}
 
       {name !== undefined && (
-        <Html position={[0, 2.55, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
+        <Html position={[0, isPlayer ? 2.95 : 2.55, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
           <div
             style={{
               background: isPlayer ? '#1FC8C0' : 'rgba(10,14,26,0.82)',

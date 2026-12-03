@@ -21,6 +21,7 @@ import { KidAstronaut } from './KidAstronaut'
 import { EarthInSky } from './EarthInSky'
 import { FacilityUnit } from './FacilityUnit'
 import { Airlock } from './Airlock'
+import { BaseProps } from './BaseProps'
 import type { ResourceSnapshot } from '@simulation/types'
 import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
 import { normalizeKey } from '@/player-control/keybindings'
@@ -250,6 +251,11 @@ function SceneContent({
 
       {/* Sky */}
       <Stars radius={200} depth={80} count={4000} factor={4} fade speed={0.5} />
+      <Stars radius={150} depth={40} count={600} factor={7} saturation={0.6} fade speed={0.2} />
+      <mesh position={[126, 102, 54]}>
+        <sphereGeometry args={[7, 24, 24]} />
+        <meshBasicMaterial color={planetId === 'mars' ? '#ffd9a8' : '#fffaf0'} toneMapped={false} />
+      </mesh>
       {planetId === 'moon' && <EarthInSky />}
       {planetId === 'mars' && (
         <mesh>
@@ -279,6 +285,8 @@ function SceneContent({
         highlighted={highlightedId === 'power-room'} onClick={() => onBuildingClick('power-room')} />
       <SatelliteDish position={[6, 0, 4]}
         highlighted={highlightedId === 'communications'} onClick={() => onBuildingClick('communications')} />
+
+      <BaseProps pebbleCount={quality.dust > 0 ? 160 : 60} />
 
       {/* Airlock */}
       <Airlock position={[0, 0, 6]} highlighted={highlightedId === 'airlock'} onClick={() => onBuildingClick('airlock')} />
