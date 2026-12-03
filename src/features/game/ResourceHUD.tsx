@@ -27,7 +27,7 @@ export function ResourceHUD({ water, food, oxygen, energy }: ResourceHUDProps): 
     { icon: '⚡', label: arabic ? 'الطاقة' : 'Energy', value: energy, fillColor: '#FFB800' },
   ]
   const lowest = Math.min(water, food, oxygen, energy)
-  const habitatState = lowest < 15 ? 'CRITICAL' : lowest < 35 ? 'WARNING' : 'STABLE'
+  const habitatState = lowest < 15 ? '⛔ CRITICAL' : lowest < 35 ? '⚠️ WARNING' : '✅ STABLE'
   const stateColor = lowest < 15 ? '#e56857' : lowest < 35 ? '#d99a45' : '#49bda9'
 
   return (
@@ -84,7 +84,7 @@ export function ResourceHUD({ water, food, oxygen, energy }: ResourceHUDProps): 
                 }}
                 aria-label={`${row.label} ${pct}%`}
               >
-                {pct}%
+                {pct}% {pct < 15 ? '⛔ CRITICAL' : pct < 35 ? '⚠️ LOW' : ''}
               </span>
             </div>
 
