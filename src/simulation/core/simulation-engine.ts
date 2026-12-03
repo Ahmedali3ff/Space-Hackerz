@@ -20,6 +20,7 @@ import type {
   EventConsequence,
 } from '@simulation/types'
 import { createPRNG } from './prng'
+import type { StatefulPRNG } from './prng'
 import { advanceClock, getSolarAvailabilityFactor } from './simulation-clock'
 import { processEvents, findEventById } from '@simulation/events/event-engine'
 import { calculatePowerSystem } from '@simulation/systems/power-system'
@@ -42,9 +43,24 @@ const PLANET_PROFILES: Readonly<Record<string, PlanetProfile>> = {
   mars: MARS_PROFILE,
 }
 
+/**
+ * Complete internal state captured before a step, so the most recent player
+ * decision can be undone. Single-level: each new step replaces the snapshot.
+ */
+interface EngineSnapshot {
+  readonly state: SimulationState
+  readonly prngState: number
+  readonly occurrenceCount: Record<string, number>
+  readonly decisionLogLength: number
+  readonly eventConsequences: ReadonlyArray<readonly [string, { consequence: EventConsequence; expiresDay: number }]>
+  readonly stabilityDays: { oxygen: number; water: number; food: number; energy: number }
+  readonly eventsSuccessfullyResolved: number
+  readonly criticalFailureCount: number
+}
+
 export class SimulationEngine {
   private state: SimulationState
-  private readonly prng: () => number
+  private readonly prng: StatefulPRNG
   private readonly occurrenceCount: Record<string, number>
   private readonly decisionLog: DecisionLogEntry[]
   private readonly missionDurationDays: number
@@ -53,6 +69,7 @@ export class SimulationEngine {
   private stabilityDays: { oxygen: number; water: number; food: number; energy: number }
   private eventsSuccessfullyResolved: number
   private criticalFailureCount: number
+  private lastSnapshot: EngineSnapshot | null
 
   constructor(config: SimulationEngineConfig) {
     this.prng = createPRNG(config.seed)
@@ -63,6 +80,7 @@ export class SimulationEngine {
     this.stabilityDays = { oxygen: 0, water: 0, food: 0, energy: 0 }
     this.eventsSuccessfullyResolved = 0
     this.criticalFailureCount = 0
+    this.lastSnapshot = null
 
     this.state = {
       missionDay: 0,
@@ -139,6 +157,18 @@ export class SimulationEngine {
     }
 
     const previousState = this.state
+
+    // ── Snapshot for undo (single-level: the most recent decision only) ──
+    this.lastSnapshot = {
+      state: this.state,
+      prngState: this.prng.getState(),
+      occurrenceCount: { ...this.occurrenceCount },
+      decisionLogLength: this.decisionLog.length,
+      eventConsequences: [...this.eventConsequences.entries()],
+      stabilityDays: { ...this.stabilityDays },
+      eventsSuccessfullyResolved: this.eventsSuccessfullyResolved,
+      criticalFailureCount: this.criticalFailureCount,
+    }
 
     // ── Step 2: Advance clock ──
     const advancedState = advanceClock(this.state)
@@ -406,6 +436,35 @@ export class SimulationEngine {
     }
 
     return { success: true, value: result }
+  }
+
+  /**
+   * Undoes the most recent step, restoring state, PRNG position, decision log
+   * and all scoring counters to exactly what they were before that step.
+   * Returns true when a step was undone, false when there is nothing to undo.
+   * Single-level: after an undo, another undo is not possible until the
+   * player steps again.
+   */
+  public undoLastStep(): boolean {
+    if (this.lastSnapshot === null) return false
+
+    const snapshot = this.lastSnapshot
+    this.state = snapshot.state
+    this.prng.setState(snapshot.prngState)
+
+    for (const key of Object.keys(this.occurrenceCount)) {
+      delete this.occurrenceCount[key]
+    }
+    Object.assign(this.occurrenceCount, snapshot.occurrenceCount)
+
+    this.decisionLog.length = snapshot.decisionLogLength
+    this.eventConsequences = new Map(snapshot.eventConsequences)
+    this.stabilityDays = { ...snapshot.stabilityDays }
+    this.eventsSuccessfullyResolved = snapshot.eventsSuccessfullyResolved
+    this.criticalFailureCount = snapshot.criticalFailureCount
+
+    this.lastSnapshot = null
+    return true
   }
 
   private buildResultSummary(

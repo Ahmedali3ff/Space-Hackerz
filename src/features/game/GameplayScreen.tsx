@@ -25,6 +25,9 @@ import { useMissionOperationsStore } from '@store/mission-operations-store'
 import { getMissionOperation } from '@data/missions/mission-operations'
 import { getDefaultBaseConfig } from '@/utils/default-config'
 import { usePreferencesStore } from '@store/preferences-store'
+import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
+import { getTimerTickIntervalMs } from '@/player-control/game-speed'
+import { matchesBinding } from '@/player-control/keybindings'
 import { AstroAIPanel } from '@/features/mission-control/AstroAIPanel'
 import { useAstroContext } from '@/hooks/useAstroContext'
 import { useRecordResourceHistory } from '@/features/mission-control/resource-history'
@@ -414,6 +417,16 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
   const arabic = usePreferencesStore((state) => state.language) === 'ar'
 
   const [gamePhase, setGamePhase] = useState<GamePhase>('intro')
+  // Planning mode freezes the real-time mission timer while the player
+  // explores and decides. Starts on when the player enabled it in settings.
+  const startInPlanningMode = useGameplaySettingsStore((s) => s.startInPlanningMode)
+  const [planning, setPlanning] = useState<boolean>(startInPlanningMode)
+  // Undo: the timestamp until which the last decision can be taken back.
+  const [undoExpiresAt, setUndoExpiresAt] = useState<number | null>(null)
+  const [undoRemainingSeconds, setUndoRemainingSeconds] = useState(0)
+  const gameSpeed = useGameplaySettingsStore((s) => s.gameSpeed)
+  const setGameSpeed = useGameplaySettingsStore((s) => s.setGameSpeed)
+  const keyBindings = useGameplaySettingsStore((s) => s.keyBindings)
   const [openBuildingId, setOpenBuildingId] = useState<string | null>(null)
   const [highlightedBuildingId, setHighlightedBuildingId] = useState<string | null>(null)
   const [pendingFacilityActionId, setPendingFacilityActionId] = useState<string | null>(null)
@@ -442,6 +455,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     advanceDay,
     resolveEvent,
     emergencyRation,
+    undoLastDecision,
   } = useMissionControl()
 
   const selectedPlanetId = useMissionStore((s) => s.selectedPlanetId)
@@ -555,11 +569,11 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     }
   }, [activeFaultStates.length, gamePhase])
 
-  // ── Esc key → pause ───────────────────────────────────────────────────────
+  // ── Pause key (remappable, default Esc) ────────────────────────────────────
 
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
-      if (e.key === 'Escape') {
+      if (matchesBinding(keyBindings, 'pause', e.key)) {
         if (gamePhase === 'playing') {
           setGamePhase('paused')
           getAudioManager().playSound('click')
@@ -570,7 +584,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [gamePhase])
+  }, [gamePhase, keyBindings])
 
   // ── Highlight building from ChallengeWidget ────────────────────────────────
 
@@ -606,21 +620,53 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gamePhase, currentMissionDay])
 
-  // The operations clock runs only while the player is inside the habitat.
+  // The operations clock runs only while the player is inside the habitat,
+  // at the chosen game speed, and never during planning mode.
   useEffect(() => {
     if (gamePhase !== 'playing' || operationStatus !== 'active') return
-    const timer = window.setInterval(() => tickOperation(1), 1000)
+    const intervalMs = getTimerTickIntervalMs(gameSpeed, { paused: false, planning })
+    if (intervalMs === null) return
+    const timer = window.setInterval(() => tickOperation(1), intervalMs)
     return () => window.clearInterval(timer)
-  }, [gamePhase, operationStatus, tickOperation])
+  }, [gamePhase, operationStatus, tickOperation, gameSpeed, planning])
+
+  // ── Undo countdown (10 second window after each decision) ─────────────────
+
+  useEffect(() => {
+    if (undoExpiresAt === null) return
+    const update = (): void => {
+      const remaining = Math.ceil((undoExpiresAt - Date.now()) / 1000)
+      setUndoRemainingSeconds(Math.max(0, remaining))
+      if (remaining <= 0) setUndoExpiresAt(null)
+    }
+    update()
+    const timer = window.setInterval(update, 250)
+    return () => window.clearInterval(timer)
+  }, [undoExpiresAt])
 
   useEffect(() => {
     if (operationStatus === 'lost' && gamePhase === 'playing') setShowOperations(true)
   }, [operationStatus, gamePhase])
 
   // ── Actions ───────────────────────────────────────────────────────────────
+  const markDecisionMade = useCallback((): void => {
+    setUndoExpiresAt(Date.now() + 10_000)
+  }, [])
+
+  const handleUndo = useCallback((): void => {
+    // Restores simulation state (resources, day, events, decision log).
+    // Challenge side-effects of the undone day are intentionally kept.
+    if (undoLastDecision()) {
+      getAudioManager().playSound('click')
+      setUndoExpiresAt(null)
+      setUndoRemainingSeconds(0)
+    }
+  }, [undoLastDecision])
+
   const handleAdvanceDay = useCallback((): void => {
     getAudioManager().playSound('day_advance')
     advanceDay()
+    markDecisionMade()
 
     // Tick challenge timers
     tickDay()
@@ -670,12 +716,18 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         }
       }
     }
-  }, [advanceDay, tickDay, failChallenge, triggerChallenge, currentResources, initialResources, currentMissionDay])
+  }, [advanceDay, tickDay, failChallenge, triggerChallenge, currentResources, initialResources, currentMissionDay, markDecisionMade])
 
   const handleEmergencyRation = useCallback((): void => {
     getAudioManager().playSound('click')
     emergencyRation()
-  }, [emergencyRation])
+    markDecisionMade()
+  }, [emergencyRation, markDecisionMade])
+
+  const handleResolveEvent = useCallback((eventId: string, choiceId: string): void => {
+    resolveEvent(eventId, choiceId)
+    markDecisionMade()
+  }, [resolveEvent, markDecisionMade])
 
   const handleBuildingClick = useCallback((buildingId: string): void => {
     if (gamePhase !== 'playing') return
@@ -689,16 +741,19 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     setPendingFacilityActionId(null)
   }, [applyOperationAction, tickOperation])
 
-  // ── E key — interact with nearby building ──────────────────────────────────
+  // ── Interact / End-turn / Planning keys (remappable) ───────────────────────
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
-      if (e.key.toLowerCase() === 'e' && nearBuilding && gamePhase === 'playing') {
+      if (gamePhase !== 'playing') return
+      if (matchesBinding(keyBindings, 'interact', e.key) && nearBuilding) {
         handleBuildingClick(nearBuilding)
+      } else if (matchesBinding(keyBindings, 'planning', e.key)) {
+        setPlanning((p) => !p)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [nearBuilding, gamePhase, handleBuildingClick])
+  }, [nearBuilding, gamePhase, handleBuildingClick, keyBindings])
 
   // ── Cinematic intro ────────────────────────────────────────────────────────
 
@@ -988,6 +1043,121 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         🍱 Ration
       </button>
 
+      {/* Undo last decision — visible for 10s after each decision */}
+      {undoExpiresAt !== null && gamePhase === 'playing' && (
+        <button
+          onClick={handleUndo}
+          aria-label={`Undo last decision, ${undoRemainingSeconds} seconds left`}
+          style={{
+            position: 'fixed',
+            bottom: '128px',
+            right: '16px',
+            zIndex: 50,
+            fontSize: 12,
+            fontFamily: 'Nunito, sans-serif',
+            fontWeight: 800,
+            background: 'rgba(31,200,192,0.18)',
+            border: '1px solid rgba(31,200,192,0.6)',
+            color: '#1FC8C0',
+            borderRadius: 10,
+            padding: '8px 12px',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          ↩ Undo ({undoRemainingSeconds}s)
+        </button>
+      )}
+
+      {/* Game speed + planning controls — fixed top-right, below pause */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '68px',
+          right: '16px',
+          zIndex: 50,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 6,
+          alignItems: 'flex-end',
+          fontFamily: 'Nunito, sans-serif',
+        }}
+      >
+        <div
+          role="group"
+          aria-label="Game speed"
+          style={{
+            display: 'flex',
+            borderRadius: 10,
+            overflow: 'hidden',
+            border: '1px solid rgba(31,200,192,0.4)',
+          }}
+        >
+          {([1, 2] as const).map((speed) => (
+            <button
+              key={speed}
+              type="button"
+              aria-pressed={gameSpeed === speed}
+              onClick={() => { getAudioManager().playSound('click'); setGameSpeed(speed) }}
+              style={{
+                background: gameSpeed === speed ? '#1FC8C0' : 'rgba(10,14,26,0.85)',
+                color: gameSpeed === speed ? 'black' : 'rgba(255,255,255,0.7)',
+                border: 'none',
+                fontWeight: 800,
+                fontSize: 11,
+                padding: '6px 10px',
+                cursor: 'pointer',
+              }}
+            >
+              {speed}x
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-pressed={planning}
+          onClick={() => { getAudioManager().playSound('click'); setPlanning((p) => !p) }}
+          style={{
+            background: planning ? 'rgba(31,200,192,0.25)' : 'rgba(10,14,26,0.85)',
+            border: `1px solid ${planning ? '#1FC8C0' : 'rgba(31,200,192,0.4)'}`,
+            color: planning ? '#1FC8C0' : 'rgba(255,255,255,0.7)',
+            borderRadius: 10,
+            fontWeight: 800,
+            fontSize: 11,
+            padding: '6px 10px',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {planning ? '🧭 Planning · timer off' : '🧭 Plan (freeze timer)'}
+        </button>
+      </div>
+
+      {/* Planning mode banner */}
+      {planning && gamePhase === 'playing' && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            top: '64px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 49,
+            background: 'rgba(10,14,26,0.9)',
+            border: '1px solid #1FC8C0',
+            borderRadius: 10,
+            padding: '6px 14px',
+            color: '#1FC8C0',
+            fontSize: 11,
+            fontWeight: 800,
+            fontFamily: 'Nunito, sans-serif',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          🧭 PLANNING MODE — mission timer frozen. Take your time.
+        </div>
+      )}
+
       {/* ── Keyboard hint ──────────────────────────────────────────────────── */}
       <div
         className="sh-game-hints"
@@ -1008,7 +1178,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         <p>{arabic ? 'اضغط على المباني للتفاعل' : 'Click buildings to interact'}</p>
         <p>{arabic ? 'اسحب بالماوس للنظر' : 'Drag mouse to look'}</p>
         <p>{arabic ? 'الأسهم / WASD للتحرك' : 'Arrow keys / WASD to move'}</p>
-        <p>Esc — Pause</p>
+        <p>{keyBindings.pause === 'escape' ? 'Esc' : keyBindings.pause.toUpperCase()} — Pause</p>
       </div>
 
       {/* ── Building panel modal ────────────────────────────────────────────── */}
@@ -1020,7 +1190,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
           foodPct={foodPct}
           energyPct={energyPct}
           activeEventIds={activeEventIds}
-          onResolveEvent={resolveEvent}
+          onResolveEvent={handleResolveEvent}
           onEmergencyRation={handleEmergencyRation}
           onAdvanceDay={handleAdvanceDay}
           onClose={() => setOpenBuildingId(null)}
