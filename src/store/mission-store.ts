@@ -13,6 +13,7 @@ import type {
   DecisionLogEntry,
   MissionScore,
   SimulationResult,
+  SimulationState,
   ResourceHistoryPoint,
 } from '@simulation/types'
 
@@ -50,6 +51,12 @@ export interface MissionActions {
   updateFromSimResult: (result: SimulationResult, decisionLog?: readonly DecisionLogEntry[]) => void
   endMission: (score: MissionScore, log?: readonly DecisionLogEntry[]) => void
   resetMission: () => void
+  /**
+   * Restores the store snapshot after the engine undoes its last step:
+   * copies the given simulation state and drops history points and
+   * decision-log entries newer than that state.
+   */
+  applyUndo: (state: SimulationState) => void
 }
 
 export type MissionStore = MissionState & MissionActions
@@ -137,6 +144,22 @@ export const useMissionStore = create<MissionStore>()((set) => ({
 
   resetMission: (): void => {
     set({ ...INITIAL_MISSION_STATE })
+  },
+
+  applyUndo: (state: SimulationState): void => {
+    set((current) => ({
+      currentResources: state.resources,
+      currentMissionDay: state.missionDay,
+      activeFaultStates: state.faultStates,
+      activeEventIds: state.activeEventIds,
+      missionOutcome: state.outcome,
+      resourceHistory: current.resourceHistory.filter(
+        (point) => point.missionDay <= state.missionDay,
+      ),
+      decisionLog: current.decisionLog.filter(
+        (entry) => entry.missionDay <= state.missionDay,
+      ),
+    }))
   },
 }))
 
