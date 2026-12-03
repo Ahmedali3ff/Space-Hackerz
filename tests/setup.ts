@@ -21,6 +21,7 @@ vi.mock('@react-three/drei', () => ({
   Environment: () => null,
   Lightformer: () => null,
   Text: () => null,
+  useGLTF: () => ({ scene: {} }),
 }))
 
 vi.mock('@react-three/postprocessing', () => ({
