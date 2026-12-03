@@ -51,3 +51,65 @@
 .sh-stepper button:disabled{opacity:.4;cursor:not-allowed}
 html[data-theme='dark'] .sh-page-card p{color:#a9c3ca}
 html[data-theme='dark'] .sh-choice-btn{color:#e3f0f2;background:#10202d;border-color:#2b4550}
+
+/* ── Responsive gameplay HUD ─────────────────────────────────────────
+   Secondary panels (crew, map, habitat) are toggled with the Panels button.
+   Default: shown on wide screens (>=1280px), hidden below. */
+.sh-panels-toggle{position:fixed;z-index:75;right:14px;bottom:96px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(86,220,255,.5);
+  color:#e6f7ff;background:rgba(7,14,32,.9);font:800 12px 'Nunito',sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.sh-panels-toggle[aria-pressed='true']{background:#0e7490}
+.sh-gp-root.panels-off .sh-crew-panel,
+.sh-gp-root.panels-off .sh-habitat-panel,
+.sh-gp-root.panels-off .sh-game-crew-card,
+.sh-gp-root.panels-off .sh-game-map-card{display:none !important}
+@media (min-width:1280px){.sh-panels-toggle{display:none}}
+
+@media (max-width:1279px){
+  .sh-game-brandbar span{display:none !important}
+  .sh-game-brandbar{left:8px !important;top:8px !important;min-width:0 !important;width:48px;height:48px;padding:6px !important;justify-content:center}
+  .sh-resource-hud{top:8px !important;left:64px !important;right:auto !important;width:calc(100vw - 64px - 232px) !important;min-width:230px}
+  .sh-mission-clock{top:8px !important;right:68px !important;min-width:0 !important;padding:6px 10px !important}
+  .sh-mission-clock small{display:none !important}
+  .sh-pause-btn{top:8px !important;right:8px !important;width:48px !important;height:48px !important}
+  .sh-current-task{top:72px !important;left:50% !important;width:min(380px,calc(100vw - 16px)) !important;min-width:0 !important;padding:8px 12px !important}
+  .sh-current-task small{display:none}
+  .sh-game-alert{top:auto !important;right:auto !important;left:8px !important;bottom:96px !important;max-width:min(260px,calc(100vw - 140px)) !important;padding:6px 10px !important}
+  .sh-game-alert small{display:none}
+  .sh-game-actionbar{bottom:8px !important;left:50% !important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);overflow-x:auto}
+  .sh-game-actionbar button{min-width:64px !important;min-height:52px !important}
+  .sh-gp-root.panels-on .sh-crew-panel{display:block !important;top:130px !important;bottom:auto !important;left:8px !important;width:190px !important}
+  .sh-gp-root.panels-on .sh-habitat-panel{display:block !important;top:130px !important;right:8px !important;width:210px !important;max-height:calc(100vh - 260px);overflow:auto}
+  .sh-gp-root.panels-on .sh-game-map-card,
+  .sh-gp-root.panels-on .sh-game-crew-card{display:none !important}
+}
+@media (max-width:700px){
+  .sh-resource-hud{left:64px !important;right:8px !important;width:auto !important;top:62px !important}
+  .sh-mission-clock{top:8px !important;right:64px !important}
+  .sh-current-task{top:128px !important}
+  .sh-game-actionbar button{min-width:48px !important;padding:6px 8px !important}
+  .sh-game-actionbar button b{font-size:9px !important}
+  .sh-gp-root.panels-on .sh-habitat-panel{display:none !important}
+  .sh-gp-root.panels-on .sh-crew-panel{top:170px !important}
+  .sh-panels-toggle{bottom:76px;right:8px}
+}
+@media (max-width:700px){
+  .sh-game-alert{display:none !important}
+  .sh-proximity-prompt{bottom:84px !important;padding:8px 14px !important;font-size:12px !important;max-width:calc(100vw - 24px)}
+  .sh-game-actionbar{gap:4px !important;padding:6px !important}
+  .sh-game-actionbar button{min-width:42px !important;padding:4px 2px !important}
+  .sh-resource-hud{padding:8px 10px !important}
+  .sh-panels-toggle{bottom:150px;right:8px}
+}
+@media (max-width:1100px){
+  .sh-resource-hud{grid-template-columns:repeat(2,1fr) !important}
+}
+@media (max-width:1279px){
+  [aria-label="Emergency ration mode"]{top:148px !important;bottom:auto !important;right:8px !important;left:auto !important;min-height:44px}
+  [aria-label="Tools"]{top:200px !important;bottom:auto !important;right:8px !important;left:auto !important;min-height:44px}
+  .sh-game-alert{bottom:150px !important}
+}
+@media (max-width:700px){
+  [aria-label="Emergency ration mode"]{top:178px !important}
+  [aria-label="Tools"]{top:230px !important}
+  .sh-panels-toggle{bottom:84px !important;right:8px !important}
+}

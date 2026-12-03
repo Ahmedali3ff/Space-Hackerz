@@ -417,6 +417,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     missionId?: string
   }>()
   const missionId = missionIdParam ?? levelId
+  const [showPanels, setShowPanels] = useState<boolean>(() => typeof window === 'undefined' || window.innerWidth >= 1280)
   const navigate = useNavigate()
   const arabic = usePreferencesStore((state) => state.language) === 'ar'
 
@@ -822,6 +823,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
 
   return (
     <div
+      className={`sh-gp-root ${showPanels ? 'panels-on' : 'panels-off'}`}
       style={{
         position: 'relative',
         width: '100vw',
@@ -862,6 +864,16 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
       <div className="sh-game-crew-card"><div className="sh-crew-portrait">◉</div><div><strong>CREW STATUS</strong><span>Health <b>{crewStatus === 'happy' ? '100' : crewStatus === 'worried' ? '70' : '45'}%</b></span><span>Morale <b>{crewStatus === 'happy' ? '90' : '65'}%</b></span><span>Energy <b>{liveEnergy}%</b></span></div></div>
 
       <div className="sh-game-map-card"><strong>MISSION MAP</strong><div className="sh-radar"><i /><b /><em /></div><small>◉ HABITAT · {planetId.toUpperCase()}</small></div>
+
+      <button
+        type="button"
+        className="sh-panels-toggle"
+        aria-pressed={showPanels}
+        aria-label={showPanels ? 'Hide info panels' : 'Show info panels'}
+        onClick={() => setShowPanels((v) => !v)}
+      >
+        {showPanels ? 'Hide panels' : 'Panels'}
+      </button>
 
       <div className="sh-game-actionbar" aria-label="Mission actions">
         <button type="button" onClick={() => setShowOperations(true)}><span>⌂</span><b>Build</b></button>
