@@ -7,6 +7,8 @@ import { DIFFICULTIES, DIFFICULTY_INFO } from '@/player-control/difficulty'
 import { GAME_SPEEDS } from '@/player-control/game-speed'
 import { KEY_ACTIONS, keyDisplayLabel, isAssignableKey, findKeyConflicts } from '@/player-control/keybindings'
 import type { KeyAction } from '@/player-control/keybindings'
+import { useGraphicsStore } from '@store/graphics-store'
+import type { GraphicsQuality } from '@/game3d/quality'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 export function GameSettingsScreen(): JSX.Element {
@@ -27,6 +29,8 @@ export function GameSettingsScreen(): JSX.Element {
   const keyBindings = useGameplaySettingsStore((state) => state.keyBindings)
   const rebindKey = useGameplaySettingsStore((state) => state.rebindKey)
   const resetKeyBindings = useGameplaySettingsStore((state) => state.resetKeyBindings)
+  const graphicsQuality = useGraphicsStore((state) => state.quality)
+  const setGraphicsQuality = useGraphicsStore((state) => state.setQuality)
   const { reducedMotion, toggleReducedMotion } = useReducedMotion()
 
   const [listeningFor, setListeningFor] = useState<KeyAction | null>(null)
@@ -69,6 +73,7 @@ export function GameSettingsScreen(): JSX.Element {
           <div className="sh-settings-row"><div><strong>{copy.language}</strong><small>{isArabic ? 'العربية' : 'English'}</small></div><div className="sh-segmented"><button type="button" className={language === 'en' ? 'selected' : ''} onClick={() => setLanguage('en')}>EN</button><button type="button" className={language === 'ar' ? 'selected' : ''} onClick={() => setLanguage('ar')}>عربي</button></div></div>
           <div className="sh-settings-row"><div><strong>{copy.theme}</strong><small>{theme === 'light' ? copy.light : copy.dark}</small></div><div className="sh-segmented"><button type="button" className={theme === 'light' ? 'selected' : ''} onClick={() => setTheme('light')}>☀ {copy.light}</button><button type="button" className={theme === 'dark' ? 'selected' : ''} onClick={() => setTheme('dark')}>☾ {copy.dark}</button></div></div>
           <div className="sh-settings-row"><div><strong>{copy.motion}</strong><small>{reducedMotion ? 'On' : 'Off'}</small></div><button className={`sh-switch ${reducedMotion ? 'on' : ''}`} type="button" role="switch" aria-checked={reducedMotion} aria-label={copy.motion} onClick={toggleReducedMotion}><span /></button></div>
+          <div className="sh-settings-row"><div><strong>{isArabic ? 'جودة الرسومات' : 'Graphics quality'}</strong><small>{isArabic ? 'منخفض للأجهزة الضعيفة، عالي للأجهزة القوية' : 'Low for older laptops, High for shadows and effects'}</small></div><div className="sh-segmented">{(['low', 'medium', 'high'] as readonly GraphicsQuality[]).map((q) => <button key={q} type="button" className={graphicsQuality === q ? 'selected' : ''} onClick={() => setGraphicsQuality(q)}>{q === 'low' ? (isArabic ? 'منخفض' : 'Low') : q === 'medium' ? (isArabic ? 'متوسط' : 'Medium') : (isArabic ? 'عالي' : 'High')}</button>)}</div></div>
           <p className="sh-control-tip">🖱 {copy.mouse}</p>
         </div>
 
