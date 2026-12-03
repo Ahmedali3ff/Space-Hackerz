@@ -992,3 +992,21 @@ html[data-reduce-motion='true'] *::after {
   .sh-game-crew-card { right: 8px !important; bottom: 96px !important; width: 150px !important; }
   .sh-game-actionbar { bottom: 8px !important; }
 }
+
+/* Key remap button on the settings screen */
+.sh-keybinding-btn {
+  min-width: 84px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 200, 192, 0.5);
+  background: rgba(31, 200, 192, 0.08);
+  color: inherit;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sh-keybinding-btn:focus {
+  outline: 2px solid #1fc8c0;
+  outline-offset: 2px;
+}
