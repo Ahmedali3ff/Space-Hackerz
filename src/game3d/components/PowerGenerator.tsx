@@ -44,7 +44,7 @@ export function PowerGenerator({
   })
 
   return (
-    <group position={[position[0], position[1], position[2]]}>
+    <group position={[position[0], position[1] + 1, position[2]]}>
       {/* Main box */}
       <mesh
         castShadow
@@ -58,8 +58,16 @@ export function PowerGenerator({
         }}
       >
         <boxGeometry args={[2, 2, 1.5]} />
-        <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial color="#8b95a1" metalness={0.55} roughness={0.45} />
       </mesh>
+
+      {/* Antenna, panel seams and roof beacon */}
+      <mesh position={[-0.7, 1.7, -0.4]} castShadow><cylinderGeometry args={[0.025, 0.025, 1.4, 6]} /><meshStandardMaterial color="#d1d5db" metalness={0.8} roughness={0.3} /></mesh>
+      <mesh position={[-0.7, 2.42, -0.4]}><sphereGeometry args={[0.05, 10, 10]} /><meshStandardMaterial color="#EF4444" emissive="#EF4444" emissiveIntensity={2.2} toneMapped={false} /></mesh>
+      {[-0.5, 0.5].map((x) => (
+        <mesh key={`seam${x}`} position={[x, 0, 0.756]}><boxGeometry args={[0.02, 1.9, 0.01]} /><meshStandardMaterial color="#4b5563" /></mesh>
+      ))}
+      <mesh position={[0.9, -0.85, 0.4]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.04, 0.04, 1.2, 8]} /><meshStandardMaterial color="#111827" roughness={0.8} /></mesh>
 
       {/* Top warning panel */}
       <mesh position={[0, 1.05, 0]}>

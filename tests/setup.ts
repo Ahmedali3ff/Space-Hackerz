@@ -29,4 +29,6 @@ vi.mock('@react-three/postprocessing', () => ({
   Bloom: () => null,
   Vignette: () => null,
   ToneMapping: () => null,
+  HueSaturation: () => null,
+  BrightnessContrast: () => null,
 }))
