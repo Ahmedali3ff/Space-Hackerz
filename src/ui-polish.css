@@ -103,3 +103,13 @@ html[data-theme='dark'] .sh-choice-btn{color:#e3f0f2;background:#10202d;border-c
 @media (max-width:1100px){
   .sh-resource-hud{grid-template-columns:repeat(2,1fr) !important}
 }
+@media (max-width:1279px){
+  [aria-label="Emergency ration mode"]{top:148px !important;bottom:auto !important;right:8px !important;left:auto !important;min-height:44px}
+  [aria-label="Tools"]{top:200px !important;bottom:auto !important;right:8px !important;left:auto !important;min-height:44px}
+  .sh-game-alert{bottom:150px !important}
+}
+@media (max-width:700px){
+  [aria-label="Emergency ration mode"]{top:178px !important}
+  [aria-label="Tools"]{top:230px !important}
+  .sh-panels-toggle{bottom:84px !important;right:8px !important}
+}
