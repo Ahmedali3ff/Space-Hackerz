@@ -81,6 +81,11 @@ export function PauseMenuOverlay({ onResume, levelId }: PauseMenuOverlayProps): 
           🔄 Restart Mission
         </button>
 
+        <button onClick={() => { getAudioManager().playSound('click'); navigate('/settings') }}
+          style={{ background: 'rgba(31,200,192,0.15)', border: '1px solid rgba(31,200,192,0.4)', borderRadius: 50, padding: '12px 0', color: '#1FC8C0', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>
+          ⚙️ Settings
+        </button>
+
         <button onClick={() => { setMutedState(m => { getAudioManager().setMuted(!m); return !m }) }}
           style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 50, padding: '12px 0', color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>
           {muted ? '🔇 Unmute Sound' : '🔊 Mute Sound'}

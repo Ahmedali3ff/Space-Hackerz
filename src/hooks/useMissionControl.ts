@@ -7,6 +7,8 @@ import { SimulationEngine } from '@simulation/core/simulation-engine'
 import { missionStore, useMissionStore } from '@store/mission-store'
 import { useAppStore } from '@store/app-store'
 import { useMissionProgressStore } from '@store/mission-progress-store'
+import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
+import { scaleResourcesForDifficulty } from '@/player-control/difficulty'
 import { evaluateMissionTasks } from '@/services/mission-task-evaluator'
 import { getLocationById } from '@/data/locations'
 import { applyLocationModifier } from '@simulation/planets/location-modifier'
@@ -56,6 +58,12 @@ export interface UseMissionControlReturn {
   advanceDay: () => void
   resolveEvent: (eventId: string, choiceId: string) => void
   emergencyRation: () => void
+  /**
+   * Undoes the most recent decision (advance day, event choice or ration),
+   * restoring resources, day, events, faults and decision log. Returns true
+   * when a decision was undone.
+   */
+  undoLastDecision: () => boolean
   endMission: () => void
   setSelectedLocation: (id: string) => void
   setMissionDuration: (days: 30 | 60 | 90) => void
@@ -161,14 +169,19 @@ export function useMissionControl(): UseMissionControlReturn {
       }
     }
 
-    // Calculate initial resources scaled to crew size and battery capacity
-    const initialResources: ResourceSnapshot = {
+    // Calculate initial resources scaled to crew size and battery capacity,
+    // then apply the player's difficulty setting to the starting reserves.
+    const baseResources: ResourceSnapshot = {
       oxygen_kg: crew * 0.84 * 30,
       water_kg: crew * 3.0 * 30,
       food_kg: crew * 1.8 * 30,
       energy_kWh: config.batteryCapacity_kWh * 0.8,
       cumulativeRadiation_mSv: 0,
     }
+    const initialResources = scaleResourcesForDifficulty(
+      baseResources,
+      useGameplaySettingsStore.getState().difficulty,
+    )
 
     engineRef.current = new SimulationEngine({
       planetId: planet,
@@ -244,6 +257,19 @@ export function useMissionControl(): UseMissionControlReturn {
   }
 
   /**
+   * Undoes the most recent decision by restoring the engine's snapshot and
+   * mirroring it into the mission store. Single-level undo.
+   */
+  function undoLastDecision(): boolean {
+    if (engineRef.current === null) return false
+    const undone = engineRef.current.undoLastStep()
+    if (undone) {
+      missionStore.getState().applyUndo(engineRef.current.getState())
+    }
+    return undone
+  }
+
+  /**
    * Ends the mission, calculates the final score, and updates the store
    * with both the score and the full accumulated decision log.
    */
@@ -293,6 +319,7 @@ export function useMissionControl(): UseMissionControlReturn {
     advanceDay,
     resolveEvent,
     emergencyRation,
+    undoLastDecision,
     endMission,
     setSelectedLocation: missionStore.getState().setSelectedLocation,
     setMissionDuration: missionStore.getState().setMissionDuration,

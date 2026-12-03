@@ -18,6 +18,8 @@ import { KidAstronaut } from './KidAstronaut'
 import { EarthInSky } from './EarthInSky'
 import { FacilityUnit } from './FacilityUnit'
 import type { ResourceSnapshot } from '@simulation/types'
+import { useGameplaySettingsStore } from '@store/gameplay-settings-store'
+import { normalizeKey } from '@/player-control/keybindings'
 
 // ── Building definitions (position + id) ──────────────────────────────────────
 const BUILDING_POSITIONS: Record<string, [number, number, number]> = {
@@ -82,8 +84,8 @@ function PlayerController({ joystickDir, onPositionChange, onNearBuilding, statu
 
   // Keyboard listeners
   useEffect(() => {
-    const down = (e: KeyboardEvent) => { keysRef.current.add(e.key.toLowerCase()) }
-    const up   = (e: KeyboardEvent) => { keysRef.current.delete(e.key.toLowerCase()) }
+    const down = (e: KeyboardEvent) => { keysRef.current.add(normalizeKey(e.key)) }
+    const up   = (e: KeyboardEvent) => { keysRef.current.delete(normalizeKey(e.key)) }
     const mouseDown = (e: MouseEvent): void => { if (e.button === 0) lookDragRef.current = true }
     const mouseUp = (): void => { lookDragRef.current = false }
     const mouseMove = (e: MouseEvent): void => {
@@ -107,10 +109,12 @@ function PlayerController({ joystickDir, onPositionChange, onNearBuilding, statu
     let dx = 0
     let dz = 0
 
-    if (keys.has('w') || keys.has('arrowup'))    dz -= 1
-    if (keys.has('s') || keys.has('arrowdown'))  dz += 1
-    if (keys.has('a') || keys.has('arrowleft'))  dx -= 1
-    if (keys.has('d') || keys.has('arrowright')) dx += 1
+    // Remappable movement keys (arrow keys always work as a secondary).
+    const bindings = useGameplaySettingsStore.getState().keyBindings
+    if (keys.has(bindings.moveUp) || keys.has('arrowup'))    dz -= 1
+    if (keys.has(bindings.moveDown) || keys.has('arrowdown'))  dz += 1
+    if (keys.has(bindings.moveLeft) || keys.has('arrowleft'))  dx -= 1
+    if (keys.has(bindings.moveRight) || keys.has('arrowright')) dx += 1
 
     // Virtual joystick input
     if (joystickDir) {
