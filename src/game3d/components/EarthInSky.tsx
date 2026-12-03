@@ -1,59 +1,53 @@
 // src/game3d/components/EarthInSky.tsx
+// Procedurally textured Earth: continents, polar ice, drifting clouds, fresnel atmosphere glow.
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { generateEarthPixels } from '../planet-texture'
+import { useGraphicsStore } from '@store/graphics-store'
+
+function toTexture(data: Uint8ClampedArray, w: number, h: number, srgb: boolean): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = w; canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (ctx) ctx.putImageData(new ImageData(new Uint8ClampedArray(data), w, h), 0, 0)
+  const tex = new THREE.CanvasTexture(canvas)
+  if (srgb) tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  return tex
+}
+
+const ATMOS_VERT = `varying vec3 vN; varying vec3 vV;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`
+const ATMOS_FRAG = `varying vec3 vN; varying vec3 vV;
+void main(){ float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.6); gl_FragColor = vec4(0.38, 0.62, 1.0, 1.0) * f * 1.6; }`
 
 export function EarthInSky(): JSX.Element {
+  const quality = useGraphicsStore((s) => s.quality)
+  const cloudRef = useRef<THREE.Mesh>(null)
+  const size = quality === 'low' ? 256 : quality === 'medium' ? 512 : 1024
+  const { map, cloudMap } = useMemo(() => {
+    const px = generateEarthPixels(size, size / 2)
+    return { map: toTexture(px.color, size, size / 2, true), cloudMap: toTexture(px.clouds, size, size / 2, true) }
+  }, [size])
+  const segs = quality === 'low' ? 32 : 64
+
+  useFrame((_, dt) => { if (cloudRef.current) cloudRef.current.rotation.y += dt * 0.02 })
+
   return (
-    <group position={[60, 40, -80]}>
-      {/* Main ocean sphere */}
+    <group position={[60, 40, -80]} rotation={[0.3, 2.2, 0.15]}>
       <mesh>
-        <sphereGeometry args={[8, 32, 32]} />
-        <meshStandardMaterial
-          color="#1D4ED8"
-          emissive="#1D4ED8"
-          emissiveIntensity={0.3}
-        />
+        <sphereGeometry args={[8, segs, segs]} />
+        <meshStandardMaterial map={map} roughness={0.75} metalness={0} emissiveMap={map} emissive="#ffffff" emissiveIntensity={0.28} />
       </mesh>
-
-      {/* North America / land mass */}
-      <mesh position={[-2, 2, 7.2]}>
-        <sphereGeometry args={[2.8, 16, 16]} />
-        <meshStandardMaterial
-          color="#166534"
-          emissive="#166534"
-          emissiveIntensity={0.1}
-        />
+      <mesh ref={cloudRef}>
+        <sphereGeometry args={[8.12, segs, segs]} />
+        <meshStandardMaterial map={cloudMap} transparent depthWrite={false} roughness={1} emissive="#ffffff" emissiveIntensity={0.18} />
       </mesh>
-
-      {/* Atlantic ocean highlight */}
-      <mesh position={[3, -1, 7]}>
-        <sphereGeometry args={[2, 12, 12]} />
-        <meshStandardMaterial
-          color="#1D4ED8"
-          emissive="#1D4ED8"
-          emissiveIntensity={0.2}
-        />
-      </mesh>
-
-      {/* White polar ice cap */}
-      <mesh position={[0, 7.8, 0]}>
-        <sphereGeometry args={[2.2, 12, 8]} />
-        <meshStandardMaterial
-          color="#E5E7EB"
-          emissive="#ffffff"
-          emissiveIntensity={0.2}
-        />
-      </mesh>
-
-      {/* Atmosphere glow shell */}
-      <mesh>
-        <sphereGeometry args={[8.8, 32, 32]} />
-        <meshStandardMaterial
-          color="#60A5FA"
-          transparent
-          opacity={0.1}
-          side={THREE.BackSide}
-          depthWrite={false}
-        />
+      <mesh scale={1.14}>
+        <sphereGeometry args={[8, 48, 48]} />
+        <shaderMaterial vertexShader={ATMOS_VERT} fragmentShader={ATMOS_FRAG} transparent depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.BackSide} />
       </mesh>
     </group>
   )

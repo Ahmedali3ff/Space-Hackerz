@@ -19,6 +19,7 @@ vi.mock('@react-three/drei', () => ({
     React.createElement('div', { 'data-testid': 'r3f-html' }, children),
   Sparkles: () => null,
   Environment: () => null,
+  Lightformer: () => null,
   Text: () => null,
 }))
 
@@ -27,4 +28,5 @@ vi.mock('@react-three/postprocessing', () => ({
     React.createElement(React.Fragment, null, children),
   Bloom: () => null,
   Vignette: () => null,
+  ToneMapping: () => null,
 }))
