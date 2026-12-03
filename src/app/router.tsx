@@ -53,6 +53,9 @@ const LevelCompleteScreen = React.lazy(
 const GameOverScreen = React.lazy(
   () => import('../features/game/GameOverScreen').then((m) => ({ default: m.GameOverScreen })),
 )
+const GameSettingsScreen = React.lazy(
+  () => import('../features/settings/GameSettingsScreen').then((m) => ({ default: m.GameSettingsScreen })),
+)
 
 // ── Route guard components ────────────────────────────────────────────────────
 
@@ -212,7 +215,17 @@ export function AppRouter(): JSX.Element {
       <Route path="/star-map" element={<Navigate to="/campaign-map" replace />} />
       <Route path="/spaceship" element={<Navigate to="/campaign-map" replace />} />
       <Route path="/explorers" element={<Navigate to="/campaign-map" replace />} />
-      <Route path="/game-settings" element={<Navigate to="/campaign-map" replace />} />
+      <Route path="/game-settings" element={<Navigate to="/settings" replace />} />
+      <Route
+        path="/settings"
+        element={
+          <Suspense fallback={<LoadingScreen />}>
+            <ScreenTransition routeKey="/settings">
+              <GameSettingsScreen />
+            </ScreenTransition>
+          </Suspense>
+        }
+      />
 
       {/* ── Game campaign routes (dark theme) ──────────────────────────────── */}
       {/* /campaign-map → CampaignMapScreen */}
