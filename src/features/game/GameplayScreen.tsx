@@ -1069,11 +1069,11 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         </button>
       )}
 
-      {/* Game speed + planning controls — fixed right side, above undo */}
+      {/* Game speed + planning controls — fixed top-right, below pause */}
       <div
         style={{
           position: 'fixed',
-          bottom: '176px',
+          top: '68px',
           right: '16px',
           zIndex: 50,
           display: 'flex',
