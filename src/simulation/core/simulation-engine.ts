@@ -20,6 +20,7 @@ import type {
   EventConsequence,
 } from '@simulation/types'
 import { createPRNG } from './prng'
+import type { StatefulPRNG } from './prng'
 import { advanceClock, getSolarAvailabilityFactor } from './simulation-clock'
 import { processEvents, findEventById } from '@simulation/events/event-engine'
 import { calculatePowerSystem } from '@simulation/systems/power-system'
@@ -31,6 +32,11 @@ import { MARS_PROFILE } from '@data/nasa/mars-profile'
 import { SimulationStateSchema } from '@data/validation/simulation-state.schema'
 import { calculateMissionScore } from './mission-scoring'
 import type { ScoringInput } from './mission-scoring'
+import { calculateCombo } from './combo'
+import type { ComboState } from './combo'
+import { calculateMorale, moralePerformanceFactor } from '../crew/morale'
+import { applyCrewTraits } from '../crew/traits'
+import type { CrewManifest } from '../crew/crew-types'
 import type { PlanetProfile } from '@simulation/types'
 import {
   FOOD_PER_PERSON_PER_DAY_KG,
@@ -42,9 +48,24 @@ const PLANET_PROFILES: Readonly<Record<string, PlanetProfile>> = {
   mars: MARS_PROFILE,
 }
 
+/**
+ * Complete internal state captured before a step, so the most recent player
+ * decision can be undone. Single-level: each new step replaces the snapshot.
+ */
+interface EngineSnapshot {
+  readonly state: SimulationState
+  readonly prngState: number
+  readonly occurrenceCount: Record<string, number>
+  readonly decisionLogLength: number
+  readonly eventConsequences: ReadonlyArray<readonly [string, { consequence: EventConsequence; expiresDay: number }]>
+  readonly stabilityDays: { oxygen: number; water: number; food: number; energy: number }
+  readonly eventsSuccessfullyResolved: number
+  readonly criticalFailureCount: number
+}
+
 export class SimulationEngine {
   private state: SimulationState
-  private readonly prng: () => number
+  private readonly prng: StatefulPRNG
   private readonly occurrenceCount: Record<string, number>
   private readonly decisionLog: DecisionLogEntry[]
   private readonly missionDurationDays: number
@@ -53,6 +74,8 @@ export class SimulationEngine {
   private stabilityDays: { oxygen: number; water: number; food: number; energy: number }
   private eventsSuccessfullyResolved: number
   private criticalFailureCount: number
+  private readonly crew: CrewManifest | undefined
+  private lastSnapshot: EngineSnapshot | null
 
   constructor(config: SimulationEngineConfig) {
     this.prng = createPRNG(config.seed)
@@ -63,6 +86,8 @@ export class SimulationEngine {
     this.stabilityDays = { oxygen: 0, water: 0, food: 0, energy: 0 }
     this.eventsSuccessfullyResolved = 0
     this.criticalFailureCount = 0
+    this.crew = config.crew
+    this.lastSnapshot = null
 
     this.state = {
       missionDay: 0,
@@ -105,6 +130,16 @@ export class SimulationEngine {
     return calculateMissionScore(scoringInput)
   }
 
+  /** Crew morale (0-100), derived from the decision log. */
+  public getMorale(): number {
+    return calculateMorale(this.decisionLog)
+  }
+
+  /** Combo state for consecutive optimal decisions. */
+  public getCombo(): ComboState {
+    return calculateCombo(this.decisionLog)
+  }
+
   /**
    * Advances the simulation by one step.
    *
@@ -140,6 +175,18 @@ export class SimulationEngine {
 
     const previousState = this.state
 
+    // ── Snapshot for undo (single-level: the most recent decision only) ──
+    this.lastSnapshot = {
+      state: this.state,
+      prngState: this.prng.getState(),
+      occurrenceCount: { ...this.occurrenceCount },
+      decisionLogLength: this.decisionLog.length,
+      eventConsequences: [...this.eventConsequences.entries()],
+      stabilityDays: { ...this.stabilityDays },
+      eventsSuccessfullyResolved: this.eventsSuccessfullyResolved,
+      criticalFailureCount: this.criticalFailureCount,
+    }
+
     // ── Step 2: Advance clock ──
     const advancedState = advanceClock(this.state)
     const currentDay = advancedState.missionDay
@@ -160,8 +207,10 @@ export class SimulationEngine {
         const choice = eventDef.choices.find((c) => c.id === action.choiceId)
         if (choice) {
           const expiresDay = currentDay + (choice.consequence.durationDays ?? 0)
+          // Crew traits soften the chosen consequence before it takes effect.
+          const adjustedConsequence = applyCrewTraits(choice.consequence, this.crew)
           this.eventConsequences.set(action.eventId, {
-            consequence: choice.consequence,
+            consequence: adjustedConsequence,
             expiresDay,
           })
           this.eventsSuccessfullyResolved++
@@ -202,6 +251,10 @@ export class SimulationEngine {
         )
       }
     }
+
+    // Crew morale scales performance: a demoralized crew runs life support
+    // below peak (morale is derived from the decision log before this step).
+    effectiveLifeSupportEfficiency *= moralePerformanceFactor(calculateMorale(this.decisionLog))
 
     // Clamp effective efficiency to [0, 1]
     effectiveLifeSupportEfficiency = Math.max(0, Math.min(1, effectiveLifeSupportEfficiency))
@@ -406,6 +459,35 @@ export class SimulationEngine {
     }
 
     return { success: true, value: result }
+  }
+
+  /**
+   * Undoes the most recent step, restoring state, PRNG position, decision log
+   * and all scoring counters to exactly what they were before that step.
+   * Returns true when a step was undone, false when there is nothing to undo.
+   * Single-level: after an undo, another undo is not possible until the
+   * player steps again.
+   */
+  public undoLastStep(): boolean {
+    if (this.lastSnapshot === null) return false
+
+    const snapshot = this.lastSnapshot
+    this.state = snapshot.state
+    this.prng.setState(snapshot.prngState)
+
+    for (const key of Object.keys(this.occurrenceCount)) {
+      delete this.occurrenceCount[key]
+    }
+    Object.assign(this.occurrenceCount, snapshot.occurrenceCount)
+
+    this.decisionLog.length = snapshot.decisionLogLength
+    this.eventConsequences = new Map(snapshot.eventConsequences)
+    this.stabilityDays = { ...snapshot.stabilityDays }
+    this.eventsSuccessfullyResolved = snapshot.eventsSuccessfullyResolved
+    this.criticalFailureCount = snapshot.criticalFailureCount
+
+    this.lastSnapshot = null
+    return true
   }
 
   private buildResultSummary(

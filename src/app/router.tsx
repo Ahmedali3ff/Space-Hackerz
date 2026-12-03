@@ -12,6 +12,8 @@ import { ScreenTransition } from '@/components/layout/ScreenTransition'
 // ── Lazy-loaded screens ───────────────────────────────────────────────────────
 // LoadingScreen itself is NOT lazy — it must be available immediately as a fallback.
 
+const LearnScreen = React.lazy(() => import('../features/learn/LearnScreen').then((m) => ({ default: m.LearnScreen })))
+const ChallengesScreen = React.lazy(() => import('../features/challenges/ChallengesScreen').then((m) => ({ default: m.ChallengesScreen })))
 const MainMenuScreen = React.lazy(
   () => import('../features/main-menu/MainMenuScreen').then((m) => ({ default: m.MainMenuScreen })),
 )
@@ -52,6 +54,9 @@ const LevelCompleteScreen = React.lazy(
 )
 const GameOverScreen = React.lazy(
   () => import('../features/game/GameOverScreen').then((m) => ({ default: m.GameOverScreen })),
+)
+const GameSettingsScreen = React.lazy(
+  () => import('../features/settings/GameSettingsScreen').then((m) => ({ default: m.GameSettingsScreen })),
 )
 
 // ── Route guard components ────────────────────────────────────────────────────
@@ -114,6 +119,8 @@ export function AppRouter(): JSX.Element {
           </Suspense>
         }
       />
+      <Route path="/learn" element={<Suspense fallback={<LoadingScreen />}><LearnScreen /></Suspense>} />
+      <Route path="/challenges" element={<Suspense fallback={<LoadingScreen />}><ChallengesScreen /></Suspense>} />
       <Route
         path="/onboarding"
         element={
@@ -212,7 +219,17 @@ export function AppRouter(): JSX.Element {
       <Route path="/star-map" element={<Navigate to="/campaign-map" replace />} />
       <Route path="/spaceship" element={<Navigate to="/campaign-map" replace />} />
       <Route path="/explorers" element={<Navigate to="/campaign-map" replace />} />
-      <Route path="/game-settings" element={<Navigate to="/campaign-map" replace />} />
+      <Route path="/game-settings" element={<Navigate to="/settings" replace />} />
+      <Route
+        path="/settings"
+        element={
+          <Suspense fallback={<LoadingScreen />}>
+            <ScreenTransition routeKey="/settings">
+              <GameSettingsScreen />
+            </ScreenTransition>
+          </Suspense>
+        }
+      />
 
       {/* ── Game campaign routes (dark theme) ──────────────────────────────── */}
       {/* /campaign-map → CampaignMapScreen */}
