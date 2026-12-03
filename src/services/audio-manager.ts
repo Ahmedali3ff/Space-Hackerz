@@ -16,6 +16,7 @@ export type SoundKey =
   | 'level_complete'
   | 'game_over'
   | 'ui_hover'
+  | 'crisis_alarm'
 
 export type MusicKey =
   | 'menu'
@@ -45,9 +46,18 @@ const SOUND_PARAMS: Record<SoundKey, OscillatorParams> = {
   day_advance:    { type: 'sine',     frequency: 392,  duration: 0.16, gainPeak: 0.11 },
   level_complete: { type: 'triangle', frequency: 659,  duration: 0.22, gainPeak: 0.22 },
   game_over:      { type: 'sine',     frequency: 150,  duration: 0.35, gainPeak: 0.18 },
+  crisis_alarm:   { type: 'sine',     frequency: 880,  duration: 0.6,  gainPeak: 0.2 },
 }
 
 const SOUND_PATTERNS: Partial<Record<SoundKey, readonly ToneStep[]>> = {
+  // Warning bell: three strikes with a bright overtone.
+  crisis_alarm: [
+    { type: 'sine', frequency: 880, duration: 0.55, gainPeak: 0.2, delay: 0 },
+    { type: 'triangle', frequency: 1760, duration: 0.3, gainPeak: 0.08, delay: 0 },
+    { type: 'sine', frequency: 880, duration: 0.55, gainPeak: 0.2, delay: 0.7 },
+    { type: 'triangle', frequency: 1760, duration: 0.3, gainPeak: 0.08, delay: 0.7 },
+    { type: 'sine', frequency: 880, duration: 0.55, gainPeak: 0.2, delay: 1.4 },
+  ],
   success: [
     { type: 'sine', frequency: 523, duration: 0.16, gainPeak: 0.14, delay: 0 },
     { type: 'sine', frequency: 659, duration: 0.20, gainPeak: 0.14, delay: 0.1 },

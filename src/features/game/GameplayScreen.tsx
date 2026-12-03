@@ -16,6 +16,8 @@ import { CHALLENGES } from '@/game3d/challenges/challenge-definitions'
 import { HabitatWorld } from '@/game3d/components/HabitatWorld'
 import { CinematicIntro } from '@/game3d/components/CinematicIntro'
 import { ResourceHUD } from './ResourceHUD'
+import { HabitatDiagram } from './HabitatDiagram'
+import { PlanetSkyOverlay } from './PlanetSkyOverlay'
 import { ScienceCardPopup } from './ScienceCardPopup'
 import { CrewStatusPanel } from './CrewStatusPanel'
 import { EventBus } from '@/game/EventBus'
@@ -759,6 +761,17 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   }, [nearBuilding, gamePhase, handleBuildingClick, keyBindings])
 
+  // Warning bell when the habitat crosses into critical (once per crossing).
+  const alarmLowest = operationLevelId !== null
+    ? Math.min(operationResources.oxygen, operationResources.water, operationResources.food, operationResources.energy)
+    : Math.min(oxygenPct, waterPct, foodPct, energyPct)
+  const wasCriticalRef = useRef(false)
+  useEffect(() => {
+    const critical = alarmLowest < 15
+    if (critical && !wasCriticalRef.current) getAudioManager().playSound('crisis_alarm')
+    wasCriticalRef.current = critical
+  }, [alarmLowest])
+
   // ── Cinematic intro ────────────────────────────────────────────────────────
 
   if (gamePhase === 'intro') {
@@ -866,6 +879,9 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
       </div>
 
       {/* ── React overlays ─────────────────────────────────────────────────── */}
+
+      <PlanetSkyOverlay planetId={planetId} activeEventIds={activeEventIds} />
+      <HabitatDiagram oxygen={liveOxygen} water={liveWater} food={liveFood} energy={liveEnergy} />
 
       {/* Resource HUD — fixed top-left */}
       <ResourceHUD
