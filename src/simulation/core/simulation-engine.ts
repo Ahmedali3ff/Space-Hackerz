@@ -31,6 +31,11 @@ import { MARS_PROFILE } from '@data/nasa/mars-profile'
 import { SimulationStateSchema } from '@data/validation/simulation-state.schema'
 import { calculateMissionScore } from './mission-scoring'
 import type { ScoringInput } from './mission-scoring'
+import { calculateCombo } from './combo'
+import type { ComboState } from './combo'
+import { calculateMorale, moralePerformanceFactor } from '../crew/morale'
+import { applyCrewTraits } from '../crew/traits'
+import type { CrewManifest } from '../crew/crew-types'
 import type { PlanetProfile } from '@simulation/types'
 import {
   FOOD_PER_PERSON_PER_DAY_KG,
@@ -53,6 +58,7 @@ export class SimulationEngine {
   private stabilityDays: { oxygen: number; water: number; food: number; energy: number }
   private eventsSuccessfullyResolved: number
   private criticalFailureCount: number
+  private readonly crew: CrewManifest | undefined
 
   constructor(config: SimulationEngineConfig) {
     this.prng = createPRNG(config.seed)
@@ -63,6 +69,7 @@ export class SimulationEngine {
     this.stabilityDays = { oxygen: 0, water: 0, food: 0, energy: 0 }
     this.eventsSuccessfullyResolved = 0
     this.criticalFailureCount = 0
+    this.crew = config.crew
 
     this.state = {
       missionDay: 0,
@@ -103,6 +110,16 @@ export class SimulationEngine {
       targetDurationDays: this.missionDurationDays,
     }
     return calculateMissionScore(scoringInput)
+  }
+
+  /** Crew morale (0-100), derived from the decision log. */
+  public getMorale(): number {
+    return calculateMorale(this.decisionLog)
+  }
+
+  /** Combo state for consecutive optimal decisions. */
+  public getCombo(): ComboState {
+    return calculateCombo(this.decisionLog)
   }
 
   /**
@@ -160,8 +177,10 @@ export class SimulationEngine {
         const choice = eventDef.choices.find((c) => c.id === action.choiceId)
         if (choice) {
           const expiresDay = currentDay + (choice.consequence.durationDays ?? 0)
+          // Crew traits soften the chosen consequence before it takes effect.
+          const adjustedConsequence = applyCrewTraits(choice.consequence, this.crew)
           this.eventConsequences.set(action.eventId, {
-            consequence: choice.consequence,
+            consequence: adjustedConsequence,
             expiresDay,
           })
           this.eventsSuccessfullyResolved++
@@ -202,6 +221,10 @@ export class SimulationEngine {
         )
       }
     }
+
+    // Crew morale scales performance: a demoralized crew runs life support
+    // below peak (morale is derived from the decision log before this step).
+    effectiveLifeSupportEfficiency *= moralePerformanceFactor(calculateMorale(this.decisionLog))
 
     // Clamp effective efficiency to [0, 1]
     effectiveLifeSupportEfficiency = Math.max(0, Math.min(1, effectiveLifeSupportEfficiency))

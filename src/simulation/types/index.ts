@@ -189,4 +189,6 @@ export interface SimulationEngineConfig {
   readonly seed: number
   readonly initialResources: ResourceSnapshot
   readonly missionDurationDays?: number
+  /** Optional named crew; roles unlock traits (engineer, medic, scientist). */
+  readonly crew?: import('../crew/crew-types').CrewManifest
 }

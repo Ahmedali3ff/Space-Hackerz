@@ -12,6 +12,7 @@ import { getLocationById } from '@/data/locations'
 import { applyLocationModifier } from '@simulation/planets/location-modifier'
 import { MOON_PROFILE } from '@data/nasa/moon-profile'
 import { MARS_PROFILE } from '@data/nasa/mars-profile'
+import { getDefaultCrew } from '@simulation/crew/default-crew'
 import type {
   PlanetId,
   BaseConfig,
@@ -174,6 +175,7 @@ export function useMissionControl(): UseMissionControlReturn {
       seed: Date.now(),
       initialResources,
       missionDurationDays: durationDays,
+      crew: getDefaultCrew(crew),
     })
 
     missionStore.getState().setInitialResources(initialResources)
