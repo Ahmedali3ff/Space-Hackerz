@@ -7,6 +7,7 @@ import { LOW_MORALE_THRESHOLD } from '@simulation/crew/crew-types'
 import { getDefaultCrew } from '@simulation/crew/default-crew'
 import { crewRoleLabel, moraleLabel } from '@simulation/crew/crew-labels'
 import type { DecisionLogEntry } from '@simulation/types'
+import { ComboIcon, MoraleIcon, RoleIcon } from './StatusIcon'
 
 interface Props {
   readonly decisionLog: readonly DecisionLogEntry[]
@@ -19,20 +20,29 @@ export function CrewStatusPanel({ decisionLog, crewSize }: Props): JSX.Element {
   const crew = useMemo(() => getDefaultCrew(crewSize), [crewSize])
   const label = moraleLabel(morale)
   return (
-    <aside
-      aria-label="Crew status"
-      style={{
-        position: 'fixed', top: 150, left: 16, width: 190, padding: 10, borderRadius: 12,
-        background: 'rgba(2,6,23,0.8)', color: '#e2e8f0', fontSize: 12, zIndex: 20,
-      }}
-    >
-      <div><b>{label.icon} Morale: {label.text}</b> ({morale})</div>
-      <div style={{ height: 6, background: '#334155', borderRadius: 3, margin: '4px 0 8px' }}>
-        <div style={{ width: `${morale}%`, height: '100%', borderRadius: 3, background: morale < LOW_MORALE_THRESHOLD ? '#e56857' : '#49bda9' }} />
+    <aside aria-label="Crew status" className="sh-hud-panel sh-crew-panel">
+      <div className="sh-hud-title">CREW</div>
+      <div className="sh-hud-row">
+        <MoraleIcon morale={morale} />
+        <span>Morale <b>{label.text}</b></span>
+        <em>{morale}</em>
       </div>
-      <div>🔥 Combo: x{combo.currentStreak} (best {combo.bestStreak}, +{combo.bonusPoints} pts)</div>
-      <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none' }}>
-        {crew.map((m) => <li key={m.id}>{crewRoleLabel(m.role).icon} {m.name}: {crewRoleLabel(m.role).perk}</li>)}
+      <div className="sh-hud-bar" role="progressbar" aria-label="Crew morale" aria-valuenow={morale} aria-valuemin={0} aria-valuemax={100}>
+        <i style={{ width: `${morale}%`, background: morale < LOW_MORALE_THRESHOLD ? '#f87171' : '#2dd4bf' }} />
+      </div>
+      <div className="sh-hud-row">
+        <ComboIcon />
+        <span>Combo <b>x{combo.currentStreak}</b></span>
+        <em>best {combo.bestStreak} · +{combo.bonusPoints}</em>
+      </div>
+      <ul className="sh-hud-list">
+        {crew.map((m) => (
+          <li key={m.id}>
+            <RoleIcon role={m.role} />
+            <span>{m.name}</span>
+            <small>{crewRoleLabel(m.role).perk}</small>
+          </li>
+        ))}
       </ul>
     </aside>
   )
