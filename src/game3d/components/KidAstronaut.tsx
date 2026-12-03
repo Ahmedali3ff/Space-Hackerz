@@ -1,6 +1,8 @@
 // src/game3d/components/KidAstronaut.tsx
 // Kid-sized astronaut character with round helmet, colored suit, and animated face emoji.
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
+import { useGraphicsStore } from '@store/graphics-store'
+import { NasaAstronaut, ModelBoundary } from './NasaAstronaut'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -26,6 +28,8 @@ export function KidAstronaut({
   const leftArmRef = useRef<THREE.Mesh>(null)
   const rightArmRef = useRef<THREE.Mesh>(null)
 
+  const quality = useGraphicsStore((st) => st.quality)
+  const useRealModel = quality !== 'low'
   const faceEmoji = status === 'happy' ? '😊' : status === 'worried' ? '😟' : '😱'
 
   useFrame((state) => {
@@ -44,8 +48,8 @@ export function KidAstronaut({
     }
   })
 
-  return (
-    <group ref={groupRef} position={[position[0], position[1], position[2]]}>
+  const procedural = (
+    <>
       {/* Helmet shell */}
       <mesh position={[0, 1.65, 0]} castShadow>
         <sphereGeometry args={[0.52, 40, 32]} />
@@ -152,8 +156,23 @@ export function KidAstronaut({
         </group>
       ))}
 
+    </>
+  )
+
+  return (
+    <group ref={groupRef} position={[position[0], position[1], position[2]]}>
+      {useRealModel ? (
+        <ModelBoundary fallback={<group>{procedural}</group>}>
+          <Suspense fallback={<group>{procedural}</group>}>
+            <NasaAstronaut accent={suitColor} />
+          </Suspense>
+        </ModelBoundary>
+      ) : (
+        <group>{procedural}</group>
+      )}
+
       {/* Face emoji inside visor */}
-      <Html position={[0, 1.68, 0.42]} center distanceFactor={8} zIndexRange={[10, 0]}>
+      {!useRealModel && <Html position={[0, 1.68, 0.42]} center distanceFactor={8} zIndexRange={[10, 0]}>
         <div
           style={{
             fontSize: 17,
@@ -164,7 +183,7 @@ export function KidAstronaut({
         >
           {faceEmoji}
         </div>
-      </Html>
+      </Html>}
 
       {/* Name tag above helmet */}
       <Html position={[0, 2.45, 0]} center distanceFactor={14} zIndexRange={[10, 0]}>
