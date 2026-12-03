@@ -33,7 +33,7 @@ export function ScienceCardPopup({ decisionLog }: { readonly decisionLog: readon
         padding: 14, zIndex: 40, fontSize: 14,
       }}
     >
-      <b>🌟 Great call! Science card: {card.title}</b>
+      <b>Great call! Science card: {card.title}</b>
       <p style={{ margin: '6px 0' }}>{card.fact}</p>
       <small>Source: {card.source}</small>
       <button type="button" onClick={() => setCard(null)} style={{ float: 'right' }}>Close</button>

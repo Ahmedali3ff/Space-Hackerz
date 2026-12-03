@@ -1152,7 +1152,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
             whiteSpace: 'nowrap',
           }}
         >
-          {planning ? '🧭 Planning · timer off' : '🧭 Plan (freeze timer)'}
+          {planning ? 'Planning · timer off' : 'Plan (freeze timer)'}
         </button>
       </div>
 
@@ -1177,7 +1177,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
             whiteSpace: 'nowrap',
           }}
         >
-          🧭 PLANNING MODE — mission timer frozen. Take your time.
+          PLANNING MODE — mission timer frozen. Take your time.
         </div>
       )}
 

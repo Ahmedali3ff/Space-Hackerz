@@ -26,7 +26,7 @@ export function PlanetSkyOverlay({ planetId, activeEventIds }: Props): JSX.Eleme
             background: 'rgba(120,53,15,0.92)', color: '#fff', padding: '6px 14px', borderRadius: 999, fontSize: 13,
           }}
         >
-          🌪️ {planetId === 'mars' ? 'Dust storm' : 'Solar flare'} in progress
+          {planetId === 'mars' ? 'Dust storm' : 'Solar flare'} in progress
         </div>
       )}
     </>

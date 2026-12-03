@@ -1,6 +1,7 @@
 // src/features/learn/LearnScreen.tsx
 // Education hub: pre-launch loadout, personalised training, last-mission replay.
 import { useNavigate } from 'react-router-dom'
+import { GraduationCap, Wind, Drop, ForkKnife, Lightning, type Icon } from '@phosphor-icons/react'
 import { useLearningStore } from '@store/learning-store'
 import { useMissionStore } from '@store/mission-store'
 import { addPoint, removePoint, loadoutPointsUsed, LOADOUT_BUDGET, LOADOUT_BONUS_PER_POINT } from '@/education/loadout'
@@ -8,13 +9,11 @@ import { recommendTraining } from '@/education/training'
 import { buildReplay } from '@/education/replay'
 import type { ResourceType } from '@simulation/types'
 
-const card: React.CSSProperties = { background: 'rgba(15,23,42,0.85)', border: '1px solid #334155', borderRadius: 16, padding: 20, marginBottom: 20, color: '#e2e8f0' }
-const btn: React.CSSProperties = { background: '#1fc8c0', color: '#04202a', border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 700, cursor: 'pointer', margin: '0 6px' }
-const ITEMS: readonly { topic: ResourceType; icon: string; label: string }[] = [
-  { topic: 'oxygen', icon: '🫁', label: 'Oxygen tanks' },
-  { topic: 'water', icon: '💧', label: 'Water reserves' },
-  { topic: 'food', icon: '🍖', label: 'Food packs' },
-  { topic: 'energy', icon: '⚡', label: 'Spare batteries' },
+const ITEMS: readonly { topic: ResourceType; Icon: Icon; label: string }[] = [
+  { topic: 'oxygen', Icon: Wind, label: 'Oxygen tanks' },
+  { topic: 'water', Icon: Drop, label: 'Water reserves' },
+  { topic: 'food', Icon: ForkKnife, label: 'Food packs' },
+  { topic: 'energy', Icon: Lightning, label: 'Spare batteries' },
 ]
 
 export function LearnScreen(): JSX.Element {
@@ -29,52 +28,58 @@ export function LearnScreen(): JSX.Element {
   const used = loadoutPointsUsed(loadout)
 
   return (
-    <main style={{ minHeight: '100vh', background: '#020617', padding: 24 }}>
-      <div style={{ maxWidth: 760, margin: '0 auto' }}>
-        <button type="button" style={{ ...btn, margin: 0 }} onClick={() => navigate('/')}>← Back</button>
-        <h1 style={{ color: '#fff' }}>Learn</h1>
+    <main className="sh-settings-page">
+      <section className="sh-settings-card sh-page-card">
+        <div className="sh-settings-header">
+          <span className="sh-settings-icon"><GraduationCap size={28} weight="fill" aria-hidden="true" /></span>
+          <h1>Learn</h1>
+          <p>Prepare, practise and review your missions</p>
+        </div>
 
-        <section style={card} aria-label="Pre-launch loadout">
-          <h2>🧳 Pre-launch loadout</h2>
-          <p>Spend {LOADOUT_BUDGET} points on extra supplies. Each point adds {LOADOUT_BONUS_PER_POINT * 100}% to that starting resource. Used: {used} / {LOADOUT_BUDGET}</p>
-          {ITEMS.map((item) => (
-            <div key={item.topic} style={{ margin: '8px 0' }}>
-              <span style={{ display: 'inline-block', width: 170 }}>{item.icon} {item.label}</span>
-              <button type="button" style={btn} aria-label={`Remove ${item.label}`} onClick={() => setLoadout(removePoint(loadout, item.topic))}>−</button>
-              <b>+{loadout[item.topic] * LOADOUT_BONUS_PER_POINT * 100}%</b>
-              <button type="button" style={btn} aria-label={`Add ${item.label}`} disabled={used >= LOADOUT_BUDGET} onClick={() => setLoadout(addPoint(loadout, item.topic))}>+</button>
+        <div className="sh-settings-section" aria-label="Pre-launch loadout">
+          <span className="sh-settings-label">Pre-launch loadout</span>
+          <p>Spend {LOADOUT_BUDGET} points on extra supplies. Each point adds {LOADOUT_BONUS_PER_POINT * 100}% to that starting resource. Used: <b>{used} / {LOADOUT_BUDGET}</b></p>
+          {ITEMS.map(({ topic, Icon: ItemIcon, label }) => (
+            <div key={topic} className="sh-settings-row">
+              <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}><ItemIcon size={18} weight="fill" color="#43b8b8" aria-hidden="true" /> {label}</strong>
+              <div className="sh-stepper">
+                <button type="button" aria-label={`Remove ${label}`} onClick={() => setLoadout(removePoint(loadout, topic))}>−</button>
+                <b>+{loadout[topic] * LOADOUT_BONUS_PER_POINT * 100}%</b>
+                <button type="button" aria-label={`Add ${label}`} disabled={used >= LOADOUT_BUDGET} onClick={() => setLoadout(addPoint(loadout, topic))}>+</button>
+              </div>
             </div>
           ))}
-        </section>
+        </div>
 
-        <section style={card} aria-label="Personalised training">
-          <h2>🎯 Your training</h2>
+        <div className="sh-settings-section" aria-label="Personalised training">
+          <span className="sh-settings-label">Your training</span>
           {training === null ? (
             <p>No repeated mistakes yet. Keep playing and we&apos;ll spot what to practise.</p>
           ) : (
             <>
               <p><b>Practise: {training.topic}</b> (missed {training.mistakes} times)</p>
               <p>{training.tip}</p>
-              <button type="button" style={{ ...btn, margin: 0 }} onClick={resetMistakes}>Reset training</button>
+              <div><button type="button" className="sh-pill-btn alt" onClick={resetMistakes}>Reset training</button></div>
             </>
           )}
-        </section>
+        </div>
 
-        <section style={card} aria-label="Mission replay">
-          <h2>⏪ Last mission replay</h2>
+        <div className="sh-settings-section" aria-label="Mission replay">
+          <span className="sh-settings-label">Last mission replay</span>
           {replay.length === 0 ? <p>Finish a mission to see its replay here.</p> : (
             <ol>
               {replay.map((r, i) => (
-                <li key={`${r.day}-${i}`} style={{ margin: '6px 0' }}>
-                  <b>Day {r.day}: {r.title}</b> {r.wasOptimal ? '✅ Good call' : '⚠️ Could be better'}
+                <li key={`${r.day}-${i}`} style={{ margin: '8px 0' }}>
+                  <b>Day {r.day}: {r.title}</b> <em>{r.wasOptimal ? 'Good call' : 'Could be better'}</em>
                   {r.chosenLabel ? <div>You chose: {r.chosenLabel}</div> : null}
                   {r.whatIf ? <div>What if: <i>{r.whatIf.label}</i>. {r.whatIf.why}</div> : null}
                 </li>
               ))}
             </ol>
           )}
-        </section>
-      </div>
+        </div>
+        <button type="button" className="sh-settings-back" onClick={() => navigate('/')}>Back</button>
+      </section>
     </main>
   )
 }
