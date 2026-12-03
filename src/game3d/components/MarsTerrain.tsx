@@ -1,5 +1,6 @@
 // src/game3d/components/MarsTerrain.tsx
 import { useMemo } from 'react'
+import { TerrainGround } from './TerrainGround'
 
 export function MarsTerrain(): JSX.Element {
   const rocks = useMemo(
@@ -25,22 +26,7 @@ export function MarsTerrain(): JSX.Element {
 
   return (
     <group>
-      {/* Main ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.15, 0]} receiveShadow>
-        <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial color="#92400E" roughness={0.98} metalness={0} />
-      </mesh>
-
-      {/* Dust layer overlay */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]}>
-        <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial
-          color="#B45309"
-          transparent
-          opacity={0.25}
-          roughness={1}
-        />
-      </mesh>
+      <TerrainGround planet="mars" />
 
       {/* Volcanic ridge — left */}
       <mesh position={[-22, 0.5, -8]} rotation={[0, 0.3, 0]}>

@@ -1,6 +1,7 @@
 // src/game3d/components/LunarTerrain.tsx
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { TerrainGround } from './TerrainGround'
 
 export function LunarTerrain(): JSX.Element {
   const rocks = useMemo(() => {
@@ -16,35 +17,13 @@ export function LunarTerrain(): JSX.Element {
 
   return (
     <group>
-      {/* Main ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.15, 0]} receiveShadow>
-        <planeGeometry args={[120, 120, 1, 1]} />
-        <meshStandardMaterial color="#9CA3AF" roughness={0.95} metalness={0} />
-      </mesh>
-
-      {/* Crater 1 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[15, -0.1, 10]}>
-        <circleGeometry args={[4, 32]} />
-        <meshStandardMaterial color="#6B7280" roughness={1} />
-      </mesh>
-
-      {/* Crater 2 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-18, -0.1, -12]}>
-        <circleGeometry args={[2.5, 32]} />
-        <meshStandardMaterial color="#6B7280" roughness={1} />
-      </mesh>
-
-      {/* Crater 3 — small */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8, -0.09, -16]}>
-        <circleGeometry args={[1.8, 24]} />
-        <meshStandardMaterial color="#6B7280" roughness={1} />
-      </mesh>
+      <TerrainGround planet="moon" />
 
       {/* Rocks */}
       {rocks.map(([x, y, z, s], i) => (
         <mesh key={i} position={[x, y, z]} castShadow>
           <dodecahedronGeometry args={[s, 0]} />
-          <meshStandardMaterial color="#6B7280" roughness={0.9} />
+          <meshStandardMaterial color="#8a8a8f" roughness={0.95} flatShading />
         </mesh>
       ))}
     </group>

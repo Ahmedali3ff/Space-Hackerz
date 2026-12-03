@@ -64,8 +64,40 @@ export function HabitatDome({
       {/* Base cylinder */}
       <mesh castShadow receiveShadow>
         <cylinderGeometry args={[1.5, 1.6, 1.2, 16]} />
-        <meshStandardMaterial color="#D1D5DB" metalness={0.3} roughness={0.7} />
+        <meshStandardMaterial color="#D1D5DB" metalness={0.55} roughness={0.5} />
       </mesh>
+      {/* Foundation ring, hull bands, airlock and landing struts */}
+      <mesh position={[0, -0.55, 0]} receiveShadow castShadow>
+        <cylinderGeometry args={[1.85, 2.0, 0.22, 24]} />
+        <meshStandardMaterial color="#6b7280" metalness={0.6} roughness={0.6} />
+      </mesh>
+      {[0.25, -0.2].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[1.56, 1.56, 0.07, 24]} />
+          <meshStandardMaterial color="#4b5563" metalness={0.8} roughness={0.35} />
+        </mesh>
+      ))}
+      <mesh position={[0, -0.05, 1.75]} castShadow>
+        <boxGeometry args={[0.7, 0.8, 0.7]} />
+        <meshStandardMaterial color="#9ca3af" metalness={0.6} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, -0.1, 2.12]}>
+        <planeGeometry args={[0.42, 0.6]} />
+        <meshStandardMaterial color="#1f2937" emissive="#1FC8C0" emissiveIntensity={0.35} />
+      </mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <mesh key={i} position={[Math.cos(i * 1.047) * 1.9, -0.7, Math.sin(i * 1.047) * 1.9]} castShadow>
+          <cylinderGeometry args={[0.07, 0.12, 0.5, 8]} />
+          <meshStandardMaterial color="#374151" metalness={0.8} roughness={0.4} />
+        </mesh>
+      ))}
+      {/* Dome ribs */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <mesh key={`r${i}`} position={[0, 0.6, 0]} rotation={[0, (i * Math.PI) / 6, 0]}>
+          <torusGeometry args={[1.8, 0.035, 8, 40]} />
+          <meshStandardMaterial color="#6b7280" metalness={0.8} roughness={0.35} />
+        </mesh>
+      ))}
 
       {/* Dome top — clickable */}
       <mesh
@@ -82,12 +114,14 @@ export function HabitatDome({
         }}
       >
         <sphereGeometry args={[1.8, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial
+        <meshPhysicalMaterial
+          clearcoat={1}
+          clearcoatRoughness={0.05}
           color={color}
-          metalness={0.1}
-          roughness={0.25}
+          metalness={0.2}
+          roughness={0.12}
           transparent
-          opacity={0.82}
+          opacity={0.7}
           side={THREE.DoubleSide}
         />
       </mesh>

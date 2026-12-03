@@ -4,7 +4,10 @@
 //           building proximity detection, challenge highlight rings.
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Stars, Sparkles } from '@react-three/drei'
+import { Stars, Sparkles, Environment, Lightformer } from '@react-three/drei'
+import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
+import { useGraphicsStore } from '@store/graphics-store'
+import { QUALITY_PRESETS } from '../quality'
 import { Suspense, useRef, useState, useEffect } from 'react'
 import * as THREE from 'three'
 
@@ -282,16 +285,43 @@ function SceneContent({
     ? (resources.energy_kWh / initialResources.energy_kWh) * 100 : 50
 
   const [, setPlayerPos] = useState(new THREE.Vector3(1, 0, 3))
+  const quality = QUALITY_PRESETS[useGraphicsStore((s) => s.quality)]
 
   return (
     <>
-      {/* Lighting */}
-      <ambientLight intensity={planetId === 'mars' ? 0.25 : 0.35} />
-      <directionalLight position={[50, 60, 20]} intensity={planetId === 'mars' ? 1.0 : 1.3}
-        castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
-        color={planetId === 'mars' ? '#ffaa55' : '#ffffff'} />
-      <pointLight position={[0, 8, 0]} intensity={0.4} color={planetId === 'mars' ? '#ff8844' : '#aaccff'} />
-      <directionalLight position={[-30, 20, -30]} intensity={0.2} color={planetId === 'mars' ? '#ff6633' : '#4466ff'} />
+      {/* Lighting: low sun for long shadows, hemisphere fill, procedural reflections */}
+      <hemisphereLight args={[planetId === 'mars' ? '#ffd2a8' : '#cfd8ff', planetId === 'mars' ? '#4a2312' : '#1a1b22', planetId === 'mars' ? 0.45 : 0.3]} />
+      <directionalLight
+        position={[42, 34, 18]}
+        intensity={planetId === 'mars' ? 2.1 : 3.0}
+        color={planetId === 'mars' ? '#ffc58a' : '#fff6ea'}
+        castShadow
+        shadow-mapSize-width={quality.shadowMapSize}
+        shadow-mapSize-height={quality.shadowMapSize}
+        shadow-camera-left={-34}
+        shadow-camera-right={34}
+        shadow-camera-top={34}
+        shadow-camera-bottom={-34}
+        shadow-camera-near={1}
+        shadow-camera-far={140}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+      />
+      <directionalLight position={[-30, 20, -30]} intensity={0.25} color={planetId === 'mars' ? '#ff6633' : '#4466ff'} />
+      <Environment resolution={64} background={false}>
+        <Lightformer form="rect" intensity={planetId === 'mars' ? 2.2 : 3} color={planetId === 'mars' ? '#ffb27a' : '#ffffff'} position={[8, 10, 6]} scale={[14, 6, 1]} />
+        <Lightformer form="rect" intensity={0.6} color="#8fb4ff" position={[-10, 6, -8]} scale={[12, 5, 1]} />
+        <Lightformer form="ring" intensity={0.5} color="#ffffff" position={[0, 14, 0]} rotation-x={Math.PI / 2} scale={10} />
+      </Environment>
+      {planetId === 'mars' && <fog attach="fog" args={['#8a4a2a', 40, 150]} />}
+
+      {quality.postProcessing && (
+        <EffectComposer multisampling={quality === QUALITY_PRESETS.low ? 0 : 4}>
+          {quality.bloom ? <Bloom intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.2} mipmapBlur /> : <></>}
+          <Vignette eskil={false} offset={0.25} darkness={0.55} />
+          <ToneMapping />
+        </EffectComposer>
+      )}
 
       {/* Sky */}
       <Stars radius={200} depth={80} count={4000} factor={4} fade speed={0.5} />
@@ -303,7 +333,7 @@ function SceneContent({
         </mesh>
       )}
       {planetId === 'mars' && (
-        <Sparkles count={180} scale={35} size={1.8} speed={0.25} color="#f97316" opacity={0.35} />
+        quality.dust > 0 ? <Sparkles count={quality.dust} scale={40} size={2.2} speed={0.3} color="#f59e0b" opacity={0.4} /> : null
       )}
 
       {/* Terrain */}
@@ -373,11 +403,13 @@ function SceneContent({
 
 // ── Main export ────────────────────────────────────────────────────────────────
 export function HabitatWorld(props: HabitatWorldProps): JSX.Element {
+  const dpr = QUALITY_PRESETS[useGraphicsStore((s) => s.quality)].dpr
   return (
     <Canvas
       camera={{ position: [0, 12, 22], fov: 58 }}
       shadows
-      gl={{ antialias: true, alpha: false }}
+      dpr={[dpr[0], dpr[1]]}
+      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%', background: props.planetId === 'mars' ? '#1a0808' : '#050810' }}
     >
       <Suspense fallback={null}>
