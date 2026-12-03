@@ -16,6 +16,7 @@ import { CHALLENGES } from '@/game3d/challenges/challenge-definitions'
 import { HabitatWorld } from '@/game3d/components/HabitatWorld'
 import { CinematicIntro } from '@/game3d/components/CinematicIntro'
 import { ResourceHUD } from './ResourceHUD'
+import { CrewStatusPanel } from './CrewStatusPanel'
 import { EventBus } from '@/game/EventBus'
 import { CriticalFailureScreen } from './CriticalFailureScreen'
 import { PauseMenuOverlay } from './PauseMenuOverlay'
@@ -451,6 +452,8 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
     activeFaultStates,
     missionOutcome,
     commanderName,
+    decisionLog,
+    crewSize,
     initializeMission,
     advanceDay,
     resolveEvent,
@@ -870,6 +873,8 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
         food={operationLevelId !== null ? operationResources.food : foodPct}
         energy={operationLevelId !== null ? operationResources.energy : energyPct}
       />
+
+      <CrewStatusPanel decisionLog={decisionLog} crewSize={crewSize} />
 
       {operationStatus === 'active' && (
         <div className={`sh-mission-clock ${operationTimeRemaining < 30 ? 'critical' : ''}`} role="timer" aria-label="Mission time remaining">

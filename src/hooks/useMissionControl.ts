@@ -14,6 +14,9 @@ import { getLocationById } from '@/data/locations'
 import { applyLocationModifier } from '@simulation/planets/location-modifier'
 import { MOON_PROFILE } from '@data/nasa/moon-profile'
 import { MARS_PROFILE } from '@data/nasa/mars-profile'
+import { useDailyChallengeStore } from '@store/daily-challenge-store'
+import { calculateCombo } from '@simulation/core/combo'
+import { getDefaultCrew } from '@simulation/crew/default-crew'
 import type {
   PlanetId,
   BaseConfig,
@@ -184,9 +187,10 @@ export function useMissionControl(): UseMissionControlReturn {
       planetId: planet,
       crewSize: crew,
       baseConfig: config,
-      seed: Date.now(),
+      seed: useDailyChallengeStore.getState().activeSeed ?? Date.now(),
       initialResources,
       missionDurationDays: durationDays,
+      crew: getDefaultCrew(crew),
     })
 
     missionStore.getState().setInitialResources(initialResources)
@@ -278,6 +282,17 @@ export function useMissionControl(): UseMissionControlReturn {
     const score = engineRef.current.getMissionScore()
     const log = engineRef.current.getDecisionLog()
     missionStore.getState().endMission(score, log)
+
+    // Daily challenge: post the score (plus combo bonus) to the local leaderboard.
+    const daily = useDailyChallengeStore.getState()
+    if (daily.activeDateKey !== null) {
+      daily.submitScore({
+        name: useMissionProgressStore.getState().commanderName || 'Commander',
+        score: score.finalScore + calculateCombo(log).bonusPoints,
+        dateKey: daily.activeDateKey,
+      })
+      daily.clearDaily()
+    }
   }
 
   return {
