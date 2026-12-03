@@ -7,6 +7,9 @@ import { SimulationEngine } from '@simulation/core/simulation-engine'
 import { missionStore, useMissionStore } from '@store/mission-store'
 import { useAppStore } from '@store/app-store'
 import { useMissionProgressStore } from '@store/mission-progress-store'
+import { useLearningStore } from '@store/learning-store'
+import { applyLoadout } from '@/education/loadout'
+import { countMistakes } from '@/education/training'
 import { evaluateMissionTasks } from '@/services/mission-task-evaluator'
 import { getLocationById } from '@/data/locations'
 import { applyLocationModifier } from '@simulation/planets/location-modifier'
@@ -159,13 +162,14 @@ export function useMissionControl(): UseMissionControlReturn {
     }
 
     // Calculate initial resources scaled to crew size and battery capacity
-    const initialResources: ResourceSnapshot = {
+    const baseResources: ResourceSnapshot = {
       oxygen_kg: crew * 0.84 * 30,
       water_kg: crew * 3.0 * 30,
       food_kg: crew * 1.8 * 30,
       energy_kWh: config.batteryCapacity_kWh * 0.8,
       cumulativeRadiation_mSv: 0,
     }
+    const initialResources = applyLoadout(baseResources, useLearningStore.getState().loadout)
 
     engineRef.current = new SimulationEngine({
       planetId: planet,
@@ -252,6 +256,7 @@ export function useMissionControl(): UseMissionControlReturn {
     const score = engineRef.current.getMissionScore()
     const log = engineRef.current.getDecisionLog()
     missionStore.getState().endMission(score, log)
+    useLearningStore.getState().addMistakes(countMistakes(log))
   }
 
   return {
