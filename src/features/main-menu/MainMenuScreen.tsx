@@ -46,6 +46,7 @@ export function MainMenuScreen(): JSX.Element {
           <button type="button" onClick={() => setShowHowToPlay(true)}>ABOUT US</button>
           <button type="button" onClick={() => navigate('/campaign-map')}>COLONIES</button>
           <button type="button" onClick={() => navigate('/select-planet')}>PLANETS</button>
+          <button type="button" onClick={() => navigate('/challenges')}>CHALLENGES</button>
         </nav>
         <span className="sh-home-status"><i /> SIGNAL 100%</span>
       </header>
