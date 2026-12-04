@@ -75,7 +75,7 @@ const BUILDING_INFO: Readonly<Record<string, BuildingInfo>> = {
     label: 'Water Recycling',
     icon: '💧',
     resourceLabel: 'Water',
-    tip: 'Water recyclers recover up to 93% of wastewater. Each crew member needs ~3 L/day to stay healthy.',
+    tip: 'Water recyclers recover up to 98% of water on the ISS. Each crew member needs ~3 L/day to stay healthy.',
   },
   greenhouse: {
     label: 'Greenhouse',
