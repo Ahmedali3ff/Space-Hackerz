@@ -2,6 +2,7 @@
 // Top navigation bar for Space+ screens.
 // Left: Space+ logo/wordmark. Center: 4 nav tabs. Right: UserChip + motion toggle.
 
+import { assetUrl } from '@/utils/asset-url'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Eye, EyeClosed } from '@phosphor-icons/react'
@@ -108,7 +109,7 @@ export function TopNavBar({
         className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1FC8C0] rounded-lg flex-shrink-0"
         aria-label="Space Hackerz — missions overview"
       >
-        <img className="sh-brand-logo" src="/assets/icons/space-hackerz-mark.svg" alt="" aria-hidden="true" />
+        <img className="sh-brand-logo" src={assetUrl('assets/icons/space-hackerz-mark.svg')} alt="" aria-hidden="true" />
         <span className="font-bold text-lg leading-none">
           {title !== undefined ? (
             <span className="text-[#1A1D2E]">{title}</span>
