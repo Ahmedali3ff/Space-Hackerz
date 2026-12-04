@@ -15,6 +15,16 @@
 
 **ASTRA** is a mission-control game. You command a crew on the **Moon 🌕** and **Mars 🔴**, keep them alive by managing **oxygen 🫁, water 💧, food 🥗 and energy ⚡**, and solve real science puzzles along the way.
 
+## 📸 Screenshots
+
+Captured from the current `main` build, played through the normal flow.
+
+| Home | Campaign |
+|---|---|
+| ![Home screen](docs/screenshot-home.png) | ![Campaign map](docs/screenshot-campaign.png) |
+
+![Mission 1 on the Moon: restore power to the habitat](docs/screenshot-mission.png)
+
 ## ✨ What's inside
 
 | | Feature | What it does |
