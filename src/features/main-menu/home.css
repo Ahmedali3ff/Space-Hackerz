@@ -1,5 +1,10 @@
 /* Home / landing screen. Self-contained: every class is namespaced sh2- so nothing here
-   collides with the older home rules in index.css. */
+   collides with the older home rules in index.css.
+
+   Composition: one centred stage. The wordmark sits at the top, a large planet rises
+   behind it, the planet facts flank it on both sides, the switcher sits under the
+   right-hand facts, and the start card closes the composition underneath the planet
+   on a solid surface so nothing reads through it. */
 
 .sh2-home {
   --navy: #123b52;
@@ -105,65 +110,178 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #2fc98f;
-  box-shadow: 0 0 8px #2fc98f;
+  background: #35d39a;
+  box-shadow: 0 0 0 4px rgba(53, 211, 154, 0.18);
 }
 
-/* ---------- hero ---------- */
+/* ---------- stage ---------- */
 
 .sh2-hero {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
   width: min(1280px, 92vw);
   margin: 0 auto;
-  padding: clamp(1.25rem, 4vh, 2.75rem) 0 clamp(2rem, 5vh, 3.5rem);
+  padding: clamp(0.6rem, 2vh, 1.6rem) 0 clamp(1.5rem, 4vh, 2.75rem);
 }
 
-.sh2-copy {
-  min-width: 0;
+.sh2-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: clamp(1rem, 3vw, 2.5rem);
+  justify-items: center;
+}
+
+.sh2-headline {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 4;
+  text-align: center;
 }
 
 .sh2-kicker {
   margin: 0;
   font-family: 'Space Mono', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  font-size: clamp(0.58rem, 1.4vw, 0.72rem);
+  letter-spacing: 0.32em;
   color: var(--cyan-dark);
 }
 
 .sh2-title {
-  margin: 0.5rem 0 0;
+  margin: 0.1em 0 0;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
-  font-size: clamp(3.4rem, 9.5vw, 7.4rem);
-  line-height: 0.86;
-  letter-spacing: 0.04em;
+  font-size: clamp(3.6rem, 12vw, 8.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
   color: var(--navy);
 }
 
 .sh2-subtitle {
-  margin: 0.9rem 0 0;
+  display: inline-block;
+  margin: 0.35rem 0 0;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
   font-family: 'Space Mono', monospace;
-  font-size: 0.68rem;
+  font-size: clamp(0.55rem, 1.2vw, 0.68rem);
   letter-spacing: 0.26em;
-  color: #789399;
+  color: #6c8894;
+}
+
+/* planet */
+
+.sh2-planet-wrap {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin-top: clamp(-7.5rem, -9vh, -2.5rem);
+}
+
+.sh2-glow {
+  position: absolute;
+  width: 118%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(17, 184, 197, 0.2), transparent 62%);
+  filter: blur(14px);
+}
+
+.sh2-planet {
+  position: relative;
+  width: min(560px, 44vw, 50vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #ef8b58 0%, #d2643a 34%, #a54325 64%, #6d2a17 100%);
+  box-shadow:
+    inset -46px -34px 90px rgba(0, 0, 0, 0.42),
+    inset 22px 18px 70px rgba(255, 200, 150, 0.22),
+    0 46px 90px -40px rgba(58, 117, 145, 0.7);
+  animation: sh2-float 9s ease-in-out infinite;
+}
+
+.sh2-planet.moon {
+  background: radial-gradient(circle at 34% 28%, #f2f5f7 0%, #cfd6dc 38%, #9aa6af 68%, #66727b 100%);
+  box-shadow:
+    inset -46px -34px 90px rgba(0, 0, 0, 0.32),
+    inset 22px 18px 70px rgba(255, 255, 255, 0.5),
+    0 46px 90px -40px rgba(58, 117, 145, 0.55);
+}
+
+.sh2-crater {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.12) 60%, transparent 72%);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.25);
+}
+
+.sh2-crater.c1 {
+  width: 16%;
+  height: 13%;
+  top: 24%;
+  left: 22%;
+}
+
+.sh2-crater.c2 {
+  width: 9%;
+  height: 8%;
+  top: 56%;
+  left: 30%;
+}
+
+.sh2-crater.c3 {
+  width: 12%;
+  height: 10%;
+  top: 38%;
+  left: 62%;
+}
+
+/* flanking facts + switcher */
+
+.sh2-side {
+  grid-row: 2;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  align-self: center;
+  min-width: 0;
+}
+
+.sh2-side--left {
+  grid-column: 1;
+  justify-self: start;
+  align-items: flex-start;
+}
+
+.sh2-side--right {
+  grid-column: 3;
+  justify-self: end;
+  align-items: flex-end;
 }
 
 .sh2-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem 1.5rem;
-  margin: 1.6rem 0 0;
+  gap: 1rem;
+  margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 220px;
 }
 
 .sh2-facts div {
   border-top: 1px solid var(--line);
-  padding-top: 0.5rem;
+  padding-top: 0.45rem;
+}
+
+.sh2-side--right .sh2-facts div {
+  text-align: end;
 }
 
 .sh2-facts dt {
@@ -181,17 +299,82 @@
   color: var(--navy);
 }
 
-/* ---------- call to action ---------- */
+.sh2-rail {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.sh2-rail button {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  width: 62px;
+  padding: 0.5rem 0.35rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.sh2-rail button:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+}
+
+.sh2-rail button.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(17, 184, 197, 0.16);
+}
+
+.sh2-rail .dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ef8b58, #a54325 70%);
+}
+
+.sh2-rail .dot.moon {
+  background: radial-gradient(circle at 34% 28%, #f2f5f7, #9aa6af 72%);
+}
+
+.sh2-rail small {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  color: #6c8894;
+}
+
+/* ---------- start card ---------- */
 
 .sh2-cta {
-  margin-top: 1.5rem;
-  max-width: 520px;
-  padding: 1.1rem 1.15rem 1.2rem;
+  grid-column: 2;
+  grid-row: 3;
+  position: relative;
+  z-index: 5;
+  width: min(620px, 100%);
+  box-sizing: border-box;
+  /* The planet's lower arc runs behind the top of this panel. The panel is fully
+     opaque, so the label and the input never sit on planet texture. */
+  margin-top: clamp(-5.5rem, -7vh, -1.5rem);
+  padding: 1.05rem 1.2rem 1.15rem;
   border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--panel);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 24px 50px -34px rgba(18, 59, 82, 0.55);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 30px 60px -34px rgba(18, 59, 82, 0.6);
+}
+
+.sh2-cta-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1.15rem;
+  align-items: start;
+}
+
+.sh2-cta-field {
+  min-width: 0;
 }
 
 .sh2-cta-line {
@@ -210,11 +393,12 @@
 
 .sh2-field {
   display: block;
-  margin: 1rem 0 0.35rem;
+  margin: 0.9rem 0 0.35rem;
   font-family: 'Space Mono', monospace;
-  font-size: 0.6rem;
+  font-size: 0.62rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: var(--cyan-dark);
+  color: var(--navy);
 }
 
 .sh2-input {
@@ -277,125 +461,6 @@
   font-size: 1rem;
 }
 
-/* ---------- planet ---------- */
-
-.sh2-visual {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.1rem;
-  min-width: 0;
-}
-
-.sh2-glow {
-  position: absolute;
-  width: 92%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(17, 184, 197, 0.22), transparent 62%);
-  filter: blur(12px);
-}
-
-.sh2-planet {
-  position: relative;
-  width: min(400px, 100%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 26%, #ef8b58 0%, #d2643a 34%, #a54325 64%, #6d2a17 100%);
-  box-shadow:
-    inset -46px -34px 90px rgba(0, 0, 0, 0.42),
-    inset 22px 18px 70px rgba(255, 200, 150, 0.22),
-    0 46px 90px -40px rgba(58, 117, 145, 0.7);
-  animation: sh2-float 9s ease-in-out infinite;
-}
-
-.sh2-planet.moon {
-  background: radial-gradient(circle at 34% 28%, #f2f5f7 0%, #cfd6dc 38%, #9aa6af 68%, #66727b 100%);
-  box-shadow:
-    inset -46px -34px 90px rgba(0, 0, 0, 0.32),
-    inset 22px 18px 70px rgba(255, 255, 255, 0.5),
-    0 46px 90px -40px rgba(58, 117, 145, 0.55);
-}
-
-.sh2-crater {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.12) 60%, transparent 72%);
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.25);
-}
-
-.sh2-crater.c1 {
-  width: 16%;
-  height: 13%;
-  top: 24%;
-  left: 22%;
-}
-
-.sh2-crater.c2 {
-  width: 9%;
-  height: 8%;
-  top: 56%;
-  left: 30%;
-}
-
-.sh2-crater.c3 {
-  width: 12%;
-  height: 10%;
-  top: 38%;
-  left: 62%;
-}
-
-/* planet switcher */
-
-.sh2-rail {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  gap: 0.6rem;
-}
-
-.sh2-rail button {
-  display: grid;
-  place-items: center;
-  gap: 0.25rem;
-  width: 62px;
-  padding: 0.5rem 0.35rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-}
-
-.sh2-rail button:hover {
-  transform: translateY(-2px);
-  border-color: var(--cyan);
-}
-
-.sh2-rail button.selected {
-  border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(17, 184, 197, 0.16);
-}
-
-.sh2-rail .dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #ef8b58, #a54325 70%);
-}
-
-.sh2-rail .dot.moon {
-  background: radial-gradient(circle at 34% 28%, #f2f5f7, #9aa6af 72%);
-}
-
-.sh2-rail small {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.55rem;
-  letter-spacing: 0.08em;
-  color: #6c8894;
-}
-
 /* ---------- help ---------- */
 
 .sh2-help {
@@ -443,6 +508,15 @@ html[data-theme='dark'] .sh2-signal {
   color: #93a8ae;
 }
 
+html[data-theme='dark'] .sh2-subtitle {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .sh2-cta {
+  background: #101d22;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
 html[data-theme='dark'] .sh2-input {
   background: rgba(255, 255, 255, 0.06);
   color: #eef6f8;
@@ -457,34 +531,56 @@ html[data-theme='dark'] .sh2-help {
 
 /* ---------- responsive ---------- */
 
-@media (max-width: 1024px) {
-  .sh2-hero {
+/* Narrower desktop: the flanking columns run out of room, so the facts move into a
+   row above the card and the planet keeps the centre. */
+@media (max-width: 1080px) {
+  .sh2-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-top: 1.5rem;
-    text-align: center;
+    grid-template-rows: auto auto auto auto;
   }
 
-  .sh2-visual {
-    order: -1;
+  .sh2-headline,
+  .sh2-planet-wrap,
+  .sh2-cta {
+    grid-column: 1;
   }
 
-  .sh2-planet {
-    width: min(300px, 66vw);
+  .sh2-side {
+    grid-row: 3;
+    justify-self: center;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .sh2-side--left,
+  .sh2-side--right {
+    grid-column: 1;
+    justify-self: center;
+    align-items: center;
   }
 
   .sh2-facts {
+    max-width: none;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .sh2-side--right .sh2-facts div {
     text-align: start;
-    max-width: 520px;
-    margin-inline: auto;
   }
 
   .sh2-cta {
-    max-width: 520px;
-    margin-inline: auto;
-    text-align: start;
+    grid-row: 4;
   }
+}
 
+@media (max-width: 860px) {
+  .sh2-cta-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 720px) {
@@ -518,29 +614,40 @@ html[data-theme='dark'] .sh2-help {
   }
 
   .sh2-title {
-    font-size: clamp(2.6rem, 14vw, 4rem);
+    font-size: clamp(2.9rem, 16vw, 4.4rem);
   }
 
   .sh2-planet {
-    width: min(150px, 42vw);
+    width: min(210px, 56vw);
   }
 
-  .sh2-visual {
-    gap: 0.75rem;
+  .sh2-planet-wrap {
+    margin-top: -1.6rem;
   }
 
   .sh2-hero {
     padding-top: 0.75rem;
-    gap: 1rem;
   }
 
   .sh2-facts {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem 1rem;
-    margin-top: 1.1rem;
+    width: 100%;
+  }
+
+  .sh2-side {
+    width: 100%;
+  }
+
+  .sh2-side--left,
+  .sh2-side--right {
+    width: 100%;
   }
 
   .sh2-cta {
-    margin-top: 1.1rem;
+    margin-top: 0.9rem;
+    padding: 1rem 1rem 1.1rem;
   }
 
   .sh2-rail button {
@@ -564,6 +671,6 @@ html[data-theme='dark'] .sh2-help {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-12px);
+    transform: translateY(-10px);
   }
 }

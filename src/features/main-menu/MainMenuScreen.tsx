@@ -72,69 +72,90 @@ export function MainMenuScreen(): JSX.Element {
       </header>
 
       <section className="sh2-hero">
-        <div className="sh2-copy">
-          <p className="sh2-kicker">EXPLORE THE {activePlanet === 'mars' ? 'RED PLANET' : 'MOON'}</p>
-          <h1 className="sh2-title">{planetLabel}</h1>
-          <p className="sh2-subtitle">THE NEXT FRONTIER IS WAITING</p>
+        <div className="sh2-stage">
+          <div className="sh2-headline">
+            <p className="sh2-kicker">EXPLORE THE {activePlanet === 'mars' ? 'RED PLANET' : 'MOON'}</p>
+            <h1 className="sh2-title">{planetLabel}</h1>
+            <p className="sh2-subtitle">THE NEXT FRONTIER IS WAITING</p>
+          </div>
 
-          <dl className="sh2-facts">
-            {FACTS[activePlanet].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-            <div>
-              <dt>MISSION WINDOW</dt>
-              <dd>30 SOLS</dd>
+          <div className="sh2-side sh2-side--left">
+            <dl className="sh2-facts">
+              {FACTS[activePlanet].slice(0, 3).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="sh2-planet-wrap">
+            <div className="sh2-glow" aria-hidden="true" />
+            <div className={`sh2-planet ${activePlanet}`} role="img" aria-label={`${planetLabel} planet`}>
+              <span className="sh2-crater c1" aria-hidden="true" />
+              <span className="sh2-crater c2" aria-hidden="true" />
+              <span className="sh2-crater c3" aria-hidden="true" />
             </div>
-          </dl>
+          </div>
+
+          <div className="sh2-side sh2-side--right">
+            <dl className="sh2-facts">
+              {FACTS[activePlanet].slice(3).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>MISSION WINDOW</dt>
+                <dd>30 SOLS</dd>
+              </div>
+            </dl>
+            <aside className="sh2-rail" aria-label="Planet selection">
+              {PLANETS.map((planet) => (
+                <button
+                  key={planet.id}
+                  type="button"
+                  className={activePlanet === planet.id ? 'selected' : ''}
+                  onClick={() => selectPlanet(planet.id)}
+                  aria-label={`Select ${planet.label}`}
+                  aria-pressed={activePlanet === planet.id}
+                >
+                  <span className={`dot ${planet.id}`} aria-hidden="true" />
+                  <small>{planet.code}</small>
+                </button>
+              ))}
+            </aside>
+          </div>
 
           <div className="sh2-cta">
             <p className="sh2-cta-line">
               TOUCH DOWN ON {activePlanet === 'mars' ? 'MARS' : 'THE MOON'}:<br />
               <strong>YOUR HABITAT AWAITS YOUR COMMAND.</strong>
             </p>
-            <HomeProgressStrip />
-            <label className="sh2-field" htmlFor="explorer-name">NAME OF EXPLORER</label>
-            <input
-              id="explorer-name"
-              className="sh2-input"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') void beginMission() }}
-              placeholder="ENTER YOUR NAME"
-              maxLength={24}
-              autoComplete="name"
-            />
-            <button className="sh2-go" type="button" onClick={() => void beginMission()} disabled={name.trim().length < 2}>
-              LET’S DIVE <span aria-hidden="true">↗</span>
-            </button>
+            <div className="sh2-cta-body">
+              <div className="sh2-cta-progress">
+                <HomeProgressStrip />
+              </div>
+              <div className="sh2-cta-field">
+                <label className="sh2-field" htmlFor="explorer-name">NAME OF EXPLORER</label>
+                <input
+                  id="explorer-name"
+                  className="sh2-input"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === 'Enter') void beginMission() }}
+                  placeholder="ENTER YOUR NAME"
+                  maxLength={24}
+                  autoComplete="name"
+                />
+                <button className="sh2-go" type="button" onClick={() => void beginMission()} disabled={name.trim().length < 2}>
+                  LET’S DIVE <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div className="sh2-visual">
-          <div className="sh2-glow" aria-hidden="true" />
-          <div className={`sh2-planet ${activePlanet}`} role="img" aria-label={`${planetLabel} planet`}>
-            <span className="sh2-crater c1" aria-hidden="true" />
-            <span className="sh2-crater c2" aria-hidden="true" />
-            <span className="sh2-crater c3" aria-hidden="true" />
-          </div>
-          <aside className="sh2-rail" aria-label="Planet selection">
-            {PLANETS.map((planet) => (
-              <button
-                key={planet.id}
-                type="button"
-                className={activePlanet === planet.id ? 'selected' : ''}
-                onClick={() => selectPlanet(planet.id)}
-                aria-label={`Select ${planet.label}`}
-                aria-pressed={activePlanet === planet.id}
-              >
-                <span className={`dot ${planet.id}`} aria-hidden="true" />
-                <small>{planet.code}</small>
-              </button>
-            ))}
-          </aside>
         </div>
       </section>
 
