@@ -5,11 +5,27 @@ import { useMissionProgressStore } from '@store/mission-progress-store'
 import { HowToPlayModal } from './HowToPlayModal'
 import { HomeProgressStrip } from './HomeProgressStrip'
 import type { PlanetId } from '@simulation/types'
+import './home.css'
 
 const PLANETS: readonly { id: PlanetId; label: string; code: string }[] = [
   { id: 'mars', label: 'MARS', code: 'M-01' },
   { id: 'moon', label: 'LUNA', code: 'L-01' },
 ]
+
+const FACTS: Record<PlanetId, readonly [string, string][]> = {
+  mars: [
+    ['MOONS', 'PHOBOS, DEIMOS'],
+    ['RADIUS', '3,390 KM'],
+    ['ORBITAL PERIOD', '687 DAYS'],
+    ['GRAVITY', '3.71 M/S²'],
+  ],
+  moon: [
+    ['MOONS', 'NONE'],
+    ['RADIUS', '1,737 KM'],
+    ['ORBITAL PERIOD', '27 DAYS'],
+    ['GRAVITY', '1.62 M/S²'],
+  ],
+}
 
 export function MainMenuScreen(): JSX.Element {
   const navigate = useNavigate()
@@ -35,14 +51,16 @@ export function MainMenuScreen(): JSX.Element {
     navigate('/campaign-map', { replace: true })
   }
 
+  const planetLabel = activePlanet === 'mars' ? 'MARS' : 'LUNA'
+
   return (
-    <main className="sh-explorer-home">
-      <div className="sh-home-stars" aria-hidden="true" />
-      <div className="sh-home-grid" aria-hidden="true" />
-      <header className="sh-home-nav">
-        <div className="sh-home-brand"><img className="sh-home-logo" src="/assets/icons/space-hackerz-mark.svg" alt="" aria-hidden="true" /> <span>SPACE HACKERZ</span></div>
-        <nav aria-label="Main navigation">
-          <button className="active">HOME</button>
+    <main className="sh2-home">
+      <header className="sh2-topbar">
+        <span className="sh2-brand">
+          <img src="/assets/icons/space-hackerz-mark.svg" alt="" aria-hidden="true" /> SPACE HACKERZ
+        </span>
+        <nav className="sh2-nav" aria-label="Main navigation">
+          <button className="active" type="button">HOME</button>
           <button type="button" onClick={() => setShowHowToPlay(true)}>ABOUT US</button>
           <button type="button" onClick={() => navigate('/campaign-map')}>COLONIES</button>
           <button type="button" onClick={() => navigate('/select-planet')}>PLANETS</button>
@@ -50,60 +68,77 @@ export function MainMenuScreen(): JSX.Element {
           <button type="button" onClick={() => navigate('/challenges')}>CHALLENGES</button>
           <button type="button" onClick={() => navigate('/settings')}>SETTINGS</button>
         </nav>
-        <span className="sh-home-status"><i /> SIGNAL 100%</span>
+        <span className="sh2-signal"><i aria-hidden="true" /> SIGNAL 100%</span>
       </header>
 
-      <aside className="sh-planet-rail" aria-label="Planet selection">
-        {PLANETS.map((planet) => (
-          <button
-            key={planet.id}
-            type="button"
-            className={activePlanet === planet.id ? 'selected' : ''}
-            onClick={() => selectPlanet(planet.id)}
-            aria-label={`Select ${planet.label}`}
-          >
-            <span className={`sh-planet-thumb ${planet.id}`} />
-            <small>{planet.code}</small>
-          </button>
-        ))}
-      </aside>
+      <section className="sh2-hero">
+        <div className="sh2-copy">
+          <p className="sh2-kicker">EXPLORE THE {activePlanet === 'mars' ? 'RED PLANET' : 'MOON'}</p>
+          <h1 className="sh2-title">{planetLabel}</h1>
+          <p className="sh2-subtitle">THE NEXT FRONTIER IS WAITING</p>
 
-      <section className="sh-home-hero">
-        <p className="sh-home-kicker">EXPLORE THE RED PLANET</p>
-        <h1>{activePlanet === 'mars' ? 'MARS' : 'LUNA'}</h1>
-        <p className="sh-home-subtitle">THE NEXT FRONTIER IS WAITING</p>
+          <dl className="sh2-facts">
+            {FACTS[activePlanet].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            <div>
+              <dt>MISSION WINDOW</dt>
+              <dd>30 SOLS</dd>
+            </div>
+          </dl>
 
-        <div className={`sh-hero-planet ${activePlanet}`} aria-label={`${activePlanet} planet`}>
-          <div className="sh-planet-glow" />
-          <div className="sh-planet-crater crater-one" />
-          <div className="sh-planet-crater crater-two" />
-          <div className="sh-planet-crater crater-three" />
-        </div>
-
-        <div className="sh-home-data data-left">
-          <span>MOONS</span><b>{activePlanet === 'mars' ? 'PHOBOS, DEIMOS' : 'ONE MOON'}</b>
-          <span>RADIUS</span><b>{activePlanet === 'mars' ? '3,390 KM' : '1,737 KM'}</b>
-          <span>ORBITAL PERIOD</span><b>{activePlanet === 'mars' ? '687 DAYS' : '27 DAYS'}</b>
-        </div>
-        <div className="sh-home-data data-right">
-          <span>GRAVITY</span><b>{activePlanet === 'mars' ? '3.71 M/S²' : '1.62 M/S²'}</b>
-          <span>MISSION WINDOW</span><b>30 SOLS</b>
-        </div>
-
-        <div className="sh-home-cta">
-          <p>TOUCH DOWN ON {activePlanet === 'mars' ? 'MARS' : 'THE MOON'}:<br /><strong>YOUR HABITAT AWAITS YOUR COMMAND.</strong></p>
-          <HomeProgressStrip />
-          <div className="sh-auth-form">
-            <label htmlFor="explorer-name">NAME OF EXPLORER<input id="explorer-name" value={name} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void beginMission() }} placeholder="ENTER YOUR NAME" maxLength={24} autoComplete="name" /></label>
-            <div className="sh-name-row">
-            <button type="button" onClick={() => void beginMission()} disabled={name.trim().length < 2}>LET’S DIVE <span>↗</span></button>
+          <div className="sh2-cta">
+            <p className="sh2-cta-line">
+              TOUCH DOWN ON {activePlanet === 'mars' ? 'MARS' : 'THE MOON'}:<br />
+              <strong>YOUR HABITAT AWAITS YOUR COMMAND.</strong>
+            </p>
+            <HomeProgressStrip />
+            <label className="sh2-field" htmlFor="explorer-name">NAME OF EXPLORER</label>
+            <input
+              id="explorer-name"
+              className="sh2-input"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') void beginMission() }}
+              placeholder="ENTER YOUR NAME"
+              maxLength={24}
+              autoComplete="name"
+            />
+            <button className="sh2-go" type="button" onClick={() => void beginMission()} disabled={name.trim().length < 2}>
+              LET’S DIVE <span aria-hidden="true">↗</span>
+            </button>
           </div>
+        </div>
+
+        <div className="sh2-visual">
+          <div className="sh2-glow" aria-hidden="true" />
+          <div className={`sh2-planet ${activePlanet}`} role="img" aria-label={`${planetLabel} planet`}>
+            <span className="sh2-crater c1" aria-hidden="true" />
+            <span className="sh2-crater c2" aria-hidden="true" />
+            <span className="sh2-crater c3" aria-hidden="true" />
           </div>
+          <aside className="sh2-rail" aria-label="Planet selection">
+            {PLANETS.map((planet) => (
+              <button
+                key={planet.id}
+                type="button"
+                className={activePlanet === planet.id ? 'selected' : ''}
+                onClick={() => selectPlanet(planet.id)}
+                aria-label={`Select ${planet.label}`}
+                aria-pressed={activePlanet === planet.id}
+              >
+                <span className={`dot ${planet.id}`} aria-hidden="true" />
+                <small>{planet.code}</small>
+              </button>
+            ))}
+          </aside>
         </div>
       </section>
 
-      <div className="sh-home-pager" aria-hidden="true"><b>01</b><span /><small>02</small><small>03</small></div>
-      <button className="sh-home-help" type="button" onClick={() => setShowHowToPlay(true)} aria-label="Open mission brief">?</button>
+      <button className="sh2-help" type="button" onClick={() => setShowHowToPlay(true)} aria-label="Open mission brief">?</button>
       {showHowToPlay && <HowToPlayModal onClose={() => setShowHowToPlay(false)} />}
     </main>
   )

@@ -19,24 +19,25 @@ export function HomeProgressStrip(): JSX.Element {
     ?? MISSIONS.find((m) => getMissionStatus(m.id) === 'active')
 
   const box: React.CSSProperties = {
-    marginTop: '18px',
+    marginTop: '14px',
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: '12px 18px',
-    padding: '12px 16px',
-    borderRadius: '14px',
-    border: '1px solid #a7dfe6',
-    background: 'rgba(255,255,255,0.85)',
+    gap: '8px 16px',
+    padding: '10px 14px',
+    borderRadius: '12px',
+    border: '1px solid #d8edf1',
+    background: 'rgba(241, 250, 252, 0.9)',
     color: '#405b68',
-    fontSize: '14px',
-    maxWidth: '640px',
+    fontSize: '13px',
   }
   const button: React.CSSProperties = {
-    padding: '9px 14px',
+    padding: '8px 13px',
     borderRadius: '999px',
     border: 'none',
-    fontWeight: 800,
+    fontSize: '12px',
+    fontWeight: 700,
+    letterSpacing: '0.02em',
     cursor: 'pointer',
   }
 
