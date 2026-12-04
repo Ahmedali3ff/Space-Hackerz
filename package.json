@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "server": "tsx server/index.ts",
     "server:dev": "tsx watch server/index.ts",
-    "dev:full": "concurrently \"npm run dev\" \"npm run server:dev\" --names \"frontend,backend\" --prefix-colors \"cyan,yellow\""
+    "dev:full": "concurrently \"npm run dev\" \"npm run server:dev\" --names \"frontend,backend\" --prefix-colors \"cyan,yellow\"",
+    "build:static": "tsc -b && vite build"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

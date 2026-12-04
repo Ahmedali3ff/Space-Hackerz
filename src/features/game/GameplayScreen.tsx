@@ -2,6 +2,7 @@
 // V2 — React Three Fiber 3D habitat gameplay screen.
 // Fully replaces the Phaser-based version. The simulation engine is untouched.
 
+import { assetUrl } from '@/utils/asset-url'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -855,7 +856,7 @@ export function GameplayScreen(_props: GameplayScreenProps): JSX.Element {
       </div>
 
       <div className="sh-game-brandbar" aria-label="Space Hackerz game interface">
-        <img src="/assets/icons/space-hackerz-mark.svg" alt="" aria-hidden="true" />
+        <img src={assetUrl('assets/icons/space-hackerz-mark.svg')} alt="" aria-hidden="true" />
         <span>SPACE<br /><b>HACKERZ</b></span>
       </div>
 
