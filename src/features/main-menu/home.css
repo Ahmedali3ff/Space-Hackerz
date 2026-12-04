@@ -536,7 +536,7 @@ html[data-theme='dark'] .sh2-help {
 @media (max-width: 1080px) {
   .sh2-stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
   }
 
   .sh2-headline,
@@ -562,6 +562,15 @@ html[data-theme='dark'] .sh2-help {
     align-items: center;
   }
 
+  .sh2-side--left {
+    grid-row: 3;
+  }
+
+  .sh2-side--right {
+    grid-row: 4;
+    margin-top: 1rem;
+  }
+
   .sh2-facts {
     max-width: none;
     grid-auto-flow: column;
@@ -573,7 +582,7 @@ html[data-theme='dark'] .sh2-help {
   }
 
   .sh2-cta {
-    grid-row: 4;
+    grid-row: 5;
   }
 }
 
