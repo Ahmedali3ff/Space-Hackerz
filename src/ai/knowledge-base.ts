@@ -37,8 +37,9 @@ export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = [
       'Your habitat recycles water from the air, sweat, and even urine to make it drinkable again — ' +
       'just like a giant water filter. Every drop counts for your crew!',
     scienceFact:
-      'The Water Recovery System on the International Space Station recycles about 93% of ' +
+      'The Water Recovery System on the International Space Station now recycles about 98% of ' +
       'all the water used by astronauts, including moisture collected from the cabin air. ' +
+      'It was 93 to 94% before a new brine processor was added in 2023. ' +
       '(Source: NASA)',
     suggestion:
       'Switch all systems to water-conservation mode and check the recycling unit for any ' +
@@ -70,7 +71,7 @@ export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = [
       'If the power runs out, your crew could be in serious danger, so every watt counts!',
     scienceFact:
       'The International Space Station\'s solar arrays cover about 2,500 square metres — ' +
-      'roughly the size of a football field — and can generate up to 120 kilowatts of electricity. ' +
+      'more than half the area of a football field — and can generate 84 to 120 kilowatts of electricity. ' +
       '(Source: NASA)',
     suggestion:
       'Shut down all non-essential systems immediately to save power and make sure your ' +
@@ -86,9 +87,10 @@ export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = [
       'Your habitat walls and special shielding are like a protective shell keeping ' +
       'your crew as safe as possible from these invisible rays.',
     scienceFact:
-      'Astronauts on the International Space Station receive about 10 times more radiation ' +
-      'per day than people on Earth\'s surface, because Earth\'s magnetic field provides ' +
-      'extra protection we do not have in deep space. (Source: NASA)',
+      'Astronauts on the International Space Station receive roughly 40 to 50 times more radiation ' +
+      'per day than people on Earth\'s surface (about 0.2 to 0.5 millisieverts a day, against ' +
+      'about 2.4 a year on the ground), because they are above most of the atmosphere. ' +
+      'Earth\'s magnetic field still shields the station from much of the radiation in deep space. (Source: NASA)',
     suggestion:
       'Move your crew to the most shielded section of the habitat and reduce time spent ' +
       'near the outer walls or airlocks until radiation levels come back down.',
@@ -206,8 +208,9 @@ export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = [
       'and it forms because the Martian atmosphere is mostly CO₂ and temperatures drop ' +
       'very low at night. The frost is blocking heat from reaching your crops!',
     scienceFact:
-      'The Martian atmosphere is 95.3% carbon dioxide, and CO₂ freezes at -78.5°C — ' +
-      'NASA\'s Phoenix lander actually observed CO₂ snowfall near the Martian north pole. ' +
+      'The Martian atmosphere is 95.3% carbon dioxide. In the thin air of Mars, CO₂ freezes at about ' +
+      '-125°C, and NASA\'s Mars Reconnaissance Orbiter found CO₂ snow ("dry ice") falling near the ' +
+      'south pole in winter. NASA\'s Phoenix lander saw ordinary water-ice snow in the north. ' +
       '(Source: NASA)',
     suggestion:
       'Activate your thermal heaters to clear the frost from the panels before your crops ' +

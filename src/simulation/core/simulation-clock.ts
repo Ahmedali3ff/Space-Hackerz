@@ -7,8 +7,10 @@ import type { SimulationState, PlanetId } from '@simulation/types'
 /** Returns the position within the 28-day lunar cycle (1–28).
  *  Day 1–14 = lunar day (solar available). Day 15–28 = lunar night.
  *
- *  Reference: NASA Moon Fact Sheet — lunar synodic period = 27.3 days (rounded to 28
- *  for educational simplicity per docs/scientific-assumptions.md ASM-EN-005)
+ *  Reference: NASA Moon Fact Sheet — the real day/night cycle (synodic period) is
+ *  29.53 days, about 14.8 days of daylight then 14.8 of night. The simulation uses a
+ *  28-day cycle with 14 + 14 for educational simplicity (ASM-EN-005). The 27.3-day
+ *  figure is the sidereal rotation, a different quantity.
  *  https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html */
 export function getLunarCycleDay(missionDay: number): number {
   return ((missionDay - 1) % 28) + 1

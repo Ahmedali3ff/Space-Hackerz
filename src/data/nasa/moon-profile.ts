@@ -22,8 +22,10 @@ const GRAVITY_M_S2 = 1.62 as const
  *  Also: Kopp & Lean (2011), SORCE satellite https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2010GL045777 */
 const SOLAR_IRRADIANCE_W_M2 = 1361 as const
 
-/** Lunar synodic period (full cycle: new moon to new moon)
- *  Classification: OBSERVED_DATA — NASA Moon Fact Sheet
+/** Lunar day/night cycle used by the simulation: 28 days.
+ *  The real synodic period is 29.53 days; 28 is an EDUCATIONAL_ASSUMPTION (ASM-EN-005)
+ *  so the cycle splits into a clean 14 days of light and 14 of night.
+ *  Source for the real value: NASA Moon Fact Sheet
  *  Source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html */
 const SOLAR_CYCLE_DAYS = 28 as const
 

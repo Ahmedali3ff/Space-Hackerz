@@ -52,7 +52,7 @@ No assumption in this file is ever labeled as "NASA data" inside the application
 - **Value:** 85% (life support system at standard capacity)
 - **Unit:** Percentage of consumed water recovered and recycled
 - **Classification:** EDUCATIONAL_ASSUMPTION
-- **Reference:** ISS ECLSS water recovery system recovers ~90–93% (NASA). Using 85% as educational baseline to account for maintenance losses.
+- **Reference:** ISS ECLSS water recovery was 93–94% until 2023 and reached 98% with the brine processor (NASA, June 2023). Using 85% as educational baseline to account for maintenance losses.
 - **Simplification:** Recovery rate is constant in this model; real systems vary with maintenance state.
 
 ### ASM-LS-005 — Oxygen Recovery from CO₂
@@ -99,6 +99,7 @@ No assumption in this file is ever labeled as "NASA data" inside the application
 - **Classification:** EDUCATIONAL_ASSUMPTION
 - **Reference:** MON-REF-003. The 14-day night is real; the simulation models it as complete solar blackout.
 - **Simplification:** Does not model polar solar availability or RTG power sources.
+- **Cycle length:** The real lunar day/night cycle is 29.53 Earth days (about 14.8 of light, 14.8 of night). The simulation rounds it to 28 (14 + 14). The 27.3-day figure is the sidereal rotation period, not the day/night cycle.
 
 ---
 
